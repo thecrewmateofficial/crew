@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "crewmate", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 5173 },
+    { "name": "crewmate-dist", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4173 }
+  ]
+}

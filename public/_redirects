@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects: old Webzspot URLs to their Crewmate pages.
+/service            /technology   301
+/client             /work         301
+/job-opportunity/*  /careers      301
+/index.html         /             301

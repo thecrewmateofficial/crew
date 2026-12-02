@@ -1,0 +1,35 @@
+# Cloudflare Pages project for the Crewmate site and its backend.
+#
+# The static site is the prerendered build in dist/; functions/ holds the API
+# (POST /api/enquiry, GET /api/jobs, POST /api/apply, /api/admin/*).
+# Setup steps are in BACKEND.md.
+
+name = "crewmate"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Extra hostnames forms may be posted from (comma separated). crewmate.in,
+# *.pages.dev and localhost are always allowed.
+ALLOWED_HOSTS = "crewmate.in,www.crewmate.in"
+# Sender for notification emails. Until crewmate.in is verified in Resend use
+# "Crewmate <onboarding@resend.dev>" (it can only mail your own Resend login
+# address); afterwards e.g. "Crewmate <crew@crewmate.in>".
+MAIL_FROM = "Crewmate <onboarding@resend.dev>"
+# Secrets (set with `npx wrangler pages secret put NAME`, never here):
+#   RESEND_API_KEY       from resend.com
+#   MAIL_TO              inbox(es) for new leads, comma separated
+#   CAREERS_TO           inbox(es) for job applications (optional, else MAIL_TO)
+#   ADMIN_EMAIL          sign-in email for the dashboard at /admin
+#   ADMIN_PASSWORD_HASH  from `node scripts/admin-password.mjs`
+#   SESSION_SECRET       optional long random string (openssl rand -hex 32)
+#   ADMIN_TOKEN          optional, for curl / scripts
+
+[[d1_databases]]
+binding = "DB"
+database_name = "crewmate"
+database_id = "c093574d-6d6c-4d1d-a7cb-b04c24869ceb"
+
+[[r2_buckets]]
+binding = "RESUMES"
+bucket_name = "crewmate-resumes"

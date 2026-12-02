@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Crewmate admin</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <!-- Sign in -->
+  <main class="login" id="login" hidden>
+    <form class="login__card" id="login-form" novalidate>
+      <p class="brand">Crewmate <span>admin</span></p>
+      <h1>Sign in</h1>
+      <label>Email
+        <input type="email" name="email" autocomplete="username" required />
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <p class="login__err" id="login-err" role="alert"></p>
+      <button type="submit" class="btn btn--dark">Sign in</button>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div class="app" id="app" hidden>
+    <header class="top">
+      <p class="brand">Crewmate <span>admin</span></p>
+      <nav class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="leads" aria-selected="true">Leads <b data-count="newLeads"></b></button>
+        <button type="button" role="tab" data-tab="applications" aria-selected="false">Applications <b data-count="newApplications"></b></button>
+        <button type="button" role="tab" data-tab="jobs" aria-selected="false">Roles</button>
+      </nav>
+      <div class="top__me"><span id="me"></span><button type="button" class="btn btn--ghost" id="logout">Sign out</button></div>
+    </header>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="panel">
+      <div class="bar">
+        <input type="search" id="q" placeholder="Search name, phone, email, company…" aria-label="Search" />
+        <select id="filter" aria-label="Filter by status"></select>
+        <a class="btn btn--ghost" id="csv" href="#" download>Download CSV</a>
+        <button type="button" class="btn btn--ghost" id="refresh">Refresh</button>
+      </div>
+      <div class="table-wrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+      <p class="empty" id="empty" hidden>Nothing here yet.</p>
+    </section>
+  </div>
+
+  <!-- Detail drawer -->
+  <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="drawer-title">
+    <div class="drawer__card">
+      <header><h2 id="drawer-title"></h2><button type="button" class="btn btn--ghost" id="close">Close</button></header>
+      <div class="drawer__actions" id="actions"></div>
+      <dl id="fields"></dl>
+    </div>
+  </aside>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>

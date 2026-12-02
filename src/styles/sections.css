@@ -1,0 +1,532 @@
+/* ============================================================
+   Hero · manifesto · approach · trust · contact
+   ============================================================ */
+
+/* ---------------- hero ---------------- */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8rem var(--pad) clamp(2rem, 5vh, 3.5rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero__canvas {
+  position: absolute; inset: 0; z-index: -2;
+  width: 100%; height: 100%;
+  display: block;
+}
+.hero__grain {
+  position: absolute; inset: 0; z-index: -1;
+  pointer-events: none;
+  opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+.hero::after {
+  content: '';
+  position: absolute; inset: auto 0 0 0; height: 45%;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  z-index: -1; pointer-events: none;
+}
+/* slow aurora wash over the shader — colour that visibly moves even where the
+   noise field reads as near-static (small screens, low-power GPUs) */
+.hero::before {
+  content: '';
+  position: absolute; inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(32% 26% at 18% 30%, rgba(140, 154, 18, .30), transparent 70%),
+    radial-gradient(26% 22% at 82% 18%, rgba(140, 154, 18, .16), transparent 70%),
+    radial-gradient(30% 26% at 70% 75%, rgba(160, 178, 255, .14), transparent 70%);
+  filter: blur(46px);
+  mix-blend-mode: screen;
+  animation: aurora-drift 16s var(--ease-io) infinite alternate;
+}
+
+.hero__inner { max-width: 1500px; width: 100%; margin: 0 auto; }
+
+.hero__eyebrow {
+  display: inline-flex; align-items: center; gap: .65rem;
+  max-width: 100%;
+  font-family: var(--mono);
+  font-size: clamp(.58rem, 1.9vw, .68rem);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: .45rem .9rem .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background: rgba(255,255,255,.03);
+  backdrop-filter: blur(10px);
+}
+.pulse {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #4ade80; flex: none;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, .6);
+  animation: pulse 2.2s infinite;
+}
+@keyframes pulse {
+  70%  { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+
+.hero__title {
+  margin: clamp(1.5rem, 4vh, 2.6rem) 0 0;
+  /* the lower bound has to clear "We build websites" on a 360px screen */
+  font-size: clamp(2rem, 8.6vw, 9.5rem);
+  font-weight: 600;
+  line-height: .92;
+  letter-spacing: -.045em;
+}
+/* The mask that the character rise animates out of. It has to clear the
+   descenders of the italic serif ("growing brands.") or the g and the comma get
+   sliced off — the negative margin gives the room back to the layout. */
+.hero__title .line { overflow: hidden; padding-bottom: .22em; margin-bottom: -.14em; }
+/* SplitType wraps every glyph in its own inline-block, which defeats
+   background-clip on the parent — so the gradient lives on the chars too, and
+   `paintGradientRuns` stretches one ramp across them by offsetting each
+   character's background. No `background-attachment: fixed`: it produced the
+   same continuity but ghosted glyphs on scroll. */
+.hero__title em,
+.hero__title em .char {
+  background-image: linear-gradient(100deg, var(--accent-2), var(--accent) 55%, #ffffff);
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__title em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -.01em;
+  padding-right: .06em;
+  /* the gradient never sits still — hue-rotate leaves the per-char background
+     offsets that paintGradientRuns writes untouched */
+  animation: hue-drift 8s ease-in-out infinite alternate;
+}
+
+/* ---- rotating headline tail ---- */
+
+/* "for" and the typed phrase share a baseline; the row wraps on narrow
+   screens rather than pushing the phrase off the edge. */
+.hero__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .28em;
+}
+
+.hero__rotate {
+  display: inline-flex;
+  align-items: baseline;
+  /* Hold the width of the longest phrase so the line does not reflow on every
+     keystroke. Without it the whole hero jitters while typing. Only from the
+     breakpoint up: on a phone the reserved width would force a line break that
+     the shorter phrases do not need. */
+  min-height: 1em;
+}
+@media (min-width: 641px) {
+  .hero__rotate { min-width: var(--tw-ch); }
+}
+
+/**
+ * Phones fall back to ordinary text flow.
+ *
+ * As flex items, "for" and the phrase are atomic: a phrase one pixel too wide
+ * drops whole and leaves "for" alone on a line, which is what turned the
+ * headline into three lines. Inline, an over-long phrase simply wraps between
+ * its own words and keeps "for" company. The phrases are sized to fit on one
+ * line anyway; this is the safety net if a longer one is ever added.
+ */
+@media (max-width: 640px) {
+  .hero__title-row { display: block; }
+  .hero__rotate { display: inline; }
+}
+
+.hero__caret {
+  display: inline-block;
+  width: .055em;
+  min-width: 2px;
+  height: .82em;
+  margin-left: .06em;
+  border-radius: 2px;
+  background: var(--accent-2);
+  /* steps(1) so it snaps like a terminal cursor rather than pulsing */
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+@keyframes caret-blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+.hero__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-top: clamp(2rem, 5vh, 3.4rem);
+}
+.hero__lede {
+  max-width: 42ch;
+  font-size: clamp(.95rem, 1.35vw, 1.08rem);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hero__actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+
+.hero__rail {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem;
+  max-width: 1500px; width: 100%; margin: clamp(2rem, 6vh, 4rem) auto 0;
+  font-family: var(--mono);
+  font-size: .66rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hero__scroll { display: inline-flex; align-items: center; gap: .7rem; }
+.hero__scroll i {
+  width: 46px; height: 1px; background: var(--line-2);
+  position: relative; overflow: hidden;
+}
+.hero__scroll i::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--accent);
+  animation: slide 2s var(--ease-io) infinite;
+}
+@keyframes slide {
+  0%   { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(100%); }
+}
+
+/* ---------------- manifesto ---------------- */
+
+.manifesto {
+  padding: clamp(6rem, 16vh, 12rem) var(--pad);
+  max-width: 1500px; margin: 0 auto;
+}
+.manifesto__text {
+  margin: clamp(1.6rem, 4vh, 2.6rem) 0 0;
+  font-size: clamp(1.7rem, 5.1vw, 4.4rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.manifesto__text span { display: block; }
+
+/* The desktop clamp bottoms out at its 1.7rem floor well before a phone, so
+   the statement landed smaller than the hero lede sitting above it. The upper
+   bound matches what the desktop ramp reaches at 900px, so the two meet
+   without a step at the breakpoint. */
+@media (max-width: 900px) {
+  .manifesto__text { font-size: clamp(2.35rem, 8vw, 2.9rem); }
+}
+
+.services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: clamp(2.5rem, 7vh, 4.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.services li {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  font-size: .92rem;
+  color: var(--ink-2);
+  background: rgba(255, 255, 255, .02);
+  transition: border-color .45s var(--ease), color .45s var(--ease), transform .45s var(--ease);
+}
+.services li:hover {
+  border-color: var(--line-2);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+.services li i {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+/* ---------------- approach ---------------- */
+
+.approach {
+  padding: clamp(5rem, 12vh, 9rem) var(--pad);
+  max-width: 1500px; margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.approach__head { margin-bottom: clamp(2.5rem, 6vh, 4rem); }
+.approach__title {
+  margin-top: 1.2rem;
+  font-size: clamp(2rem, 5.6vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+
+.approach__list { border-top: 1px solid var(--line); }
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+  padding: clamp(1.6rem, 4vh, 2.6rem) 0;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+}
+.step::before {
+  content: '';
+  position: absolute; inset: 0 calc(var(--pad) * -.4); z-index: -1;
+  background: linear-gradient(90deg, rgba(140, 154, 18,.11), transparent 70%);
+  opacity: 0;
+  transform: scaleX(.94);
+  transform-origin: 0 50%;
+  transition: opacity .5s var(--ease), transform .6s var(--ease);
+  border-radius: var(--r-md);
+}
+.step:hover::before { opacity: 1; transform: scaleX(1); }
+
+.step__n {
+  font-family: var(--mono);
+  font-size: .7rem;
+  letter-spacing: .14em;
+  color: var(--ink-3);
+  padding-top: .55rem;
+}
+.step__title {
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+  transition: transform .55s var(--ease), color .4s var(--ease);
+}
+.step:hover .step__title { transform: translateX(.35rem); }
+.step__body { color: var(--ink-2); font-size: .96rem; max-width: 46ch; }
+.step__tags {
+  display: flex; flex-wrap: wrap; gap: .4rem;
+  justify-content: flex-end;
+  padding-top: .35rem;
+}
+.tag {
+  font-family: var(--mono);
+  font-size: .64rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: .35rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  white-space: nowrap;
+  transition: border-color .4s var(--ease), color .4s var(--ease);
+}
+.step:hover .tag { border-color: var(--line-2); color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .step { grid-template-columns: 3.2rem 1fr; }
+  .step__body { grid-column: 2; }
+  .step__tags { grid-column: 2; justify-content: flex-start; }
+}
+
+/* ---------------- trust ---------------- */
+
+.trust {
+  padding: clamp(5rem, 12vh, 9rem) var(--pad);
+  max-width: 1500px; margin: 0 auto;
+  border-top: 1px solid var(--line);
+}
+.trust__title {
+  margin: 1.2rem 0 clamp(2.5rem, 6vh, 4rem);
+  font-size: clamp(2rem, 5.6vw, 4.2rem);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1;
+}
+.trust__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: clamp(.7rem, 1.4vw, 1rem);
+}
+
+.tcard {
+  --tc: var(--accent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color .5s var(--ease), transform .55s var(--ease), background-color .5s var(--ease);
+}
+.tcard::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(120% 130% at 8% 0%, color-mix(in srgb, var(--tc) 18%, transparent), transparent 62%);
+  opacity: 0;
+  transition: opacity .55s var(--ease);
+}
+.tcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--tc) 45%, transparent); }
+.tcard:hover::before { opacity: 1; }
+
+.tcard__avatar {
+  position: relative;
+  width: 62px; height: 62px; flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tc) 20%, var(--surface-2));
+  display: grid; place-items: center;
+  border: 1px solid var(--line-2);
+}
+.tcard__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.tcard__avatar span {
+  font-family: var(--mono);
+  font-size: .95rem;
+  font-weight: 500;
+  letter-spacing: .04em;
+  color: var(--tc);
+}
+.tcard__body { position: relative; display: block; min-width: 0; text-align: left; }
+.tcard__name {
+  display: block;
+  font-size: 1rem; font-weight: 550; letter-spacing: -.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tcard__role {
+  display: block;
+  font-size: .8rem; color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tcard__brands {
+  display: flex; flex-wrap: wrap; gap: .3rem;
+  margin-top: .5rem;
+}
+.tcard__brand {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .28rem .6rem;
+  border: 1px solid color-mix(in srgb, var(--tc) 32%, transparent);
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: .6rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tc);
+  cursor: pointer;
+  transition: background-color .35s var(--ease), border-color .35s var(--ease);
+}
+.tcard__brand:hover {
+  background: color-mix(in srgb, var(--tc) 16%, transparent);
+  border-color: color-mix(in srgb, var(--tc) 55%, transparent);
+}
+.tcard__brand i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ---------------- contact ---------------- */
+
+.contact {
+  position: relative;
+  padding: clamp(6rem, 15vh, 11rem) var(--pad);
+  max-width: 1500px; margin: 0 auto;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+.contact__glow {
+  position: absolute;
+  left: 50%; bottom: -55%;
+  width: min(120vw, 1100px); aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(140, 154, 18,.22), transparent 62%);
+  pointer-events: none;
+  filter: blur(20px);
+  animation: glow-breathe 9s var(--ease-io) infinite alternate;
+}
+@keyframes glow-breathe {
+  0%   { transform: translateX(-50%) scale(1);    opacity: .8; filter: blur(20px) hue-rotate(0deg); }
+  100% { transform: translateX(-52%) scale(1.15); opacity: 1;  filter: blur(24px) hue-rotate(20deg); }
+}
+.contact__big {
+  position: relative;
+  display: block;
+  margin: clamp(1.5rem, 4vh, 2.5rem) 0 0;
+  font-size: clamp(3rem, 13vw, 12rem);
+  font-weight: 600;
+  line-height: .88;
+  letter-spacing: -.05em;
+}
+.contact__big .line { overflow: hidden; padding-bottom: .2em; margin-bottom: -.14em; }
+.contact__big em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-2);
+}
+/* mirrors .hero__rotate — reserve the longest phrase so the line holds still */
+.contact__rotate {
+  display: inline-flex;
+  align-items: baseline;
+  min-height: 1em;
+}
+@media (min-width: 641px) {
+  .contact__rotate { min-width: var(--tw-ch); }
+}
+.contact__rotate .hero__caret { background: var(--accent-2); }
+/* single-phrase pages type once, so the caret retires with the typing */
+.contact__rotate.is-typed .hero__caret { display: none; }
+.contact__big:hover em { color: #fff; }
+.contact__big em { transition: color .5s var(--ease); }
+
+.contact__row {
+  position: relative;
+  display: flex; flex-wrap: wrap;
+  align-items: baseline; justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+}
+.contact__mail {
+  font-size: clamp(1rem, 2.2vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -.02em;
+  background-image: linear-gradient(var(--accent-2), var(--accent-2));
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size .5s var(--ease);
+}
+.contact__mail:hover { background-size: 100% 1px; }
+.contact__note { color: var(--ink-3); font-size: .9rem; }
+
+.foot {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; justify-content: space-between;
+  padding: 1.6rem var(--pad) 2.2rem;
+  max-width: 1500px; margin: 0 auto;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.foot b { font-weight: 400; color: var(--ink-2); }
+.foot__top { transition: color .4s var(--ease); }
+.foot__top:hover { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .foot { justify-content: center; text-align: center; }
+  .foot__mid { order: 3; width: 100%; }
+}

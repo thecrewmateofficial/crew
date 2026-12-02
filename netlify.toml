@@ -1,0 +1,4 @@
+# The routes in AppRoutes are prerendered to dist/<route>.html, which Netlify
+# serves at /<route> directly. There is deliberately NO "/*" catch-all: unknown
+# URLs get dist/404.html with a real 404 status instead of the home page.
+# Case studies live at /work/<slug> and are prerendered too, so no rewrites are needed.
