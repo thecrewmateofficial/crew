@@ -6,44 +6,12 @@ import LoopVideo from '../home/LoopVideo';
 import LeadForm from '../lead/LeadForm';
 import { Label, StartButton, Arrow, Faq, FinalCta, Trail, Connector } from './Blocks';
 import { SiInstagram, SiWhatsapp, SiGmail } from 'react-icons/si';
-import { PiAddressBookFill, PiCheckBold } from 'react-icons/pi';
+import { PiAddressBookFill, PiCheckBold, PiCheckCircleFill, PiXCircleFill } from 'react-icons/pi';
 import FragmentStory from './FragmentStory';
 import Ecosystem from './Ecosystem';
 import CrewScene from './CrewScenes';
+import { Ico } from './icons';
 import Testimonials from './Testimonials';
-
-/*
- * The hero follows the reference composition: four full-width lines of
- * compressed serif and real pictures of our work on a centred artboard as
- * wide as min(100vw, 153.448svh). fx / fy / fw are fractions of that width
- * (left edge, bottom edge above the artboard's bottom, width). `m` is the
- * phone layout: left %, bottom % of the screen and width in vw.
- *
- * Each picture sits in a frame that says what it is (a browser for websites,
- * a phone for mobile), and three carry a crew tag so the pictures read as the
- * headline: the CTO's builds, the CMO's campaigns, the AI team's agents.
- * Every picture is a live client project or campaign; nothing is stock.
- */
-const CREW_TAG = { cto: 'CTO', cmo: 'CMO', ai: 'AI team' };
-
-const FRONTS = [
-  { kind: 'flow', fx: 0.025, fy: 0.43, fw: 0.18, r: '1.3 / 1', tag: ['ai', 'Lead automation'], m: [0, 0, 0] },
-  { kind: 'web', back: true, src: '/shots/sarancastle-card.webp', url: 'sarancastle.com', fx: 0.005, fy: 0.215, fw: 0.2, r: '16 / 11', m: [60, 80, 36] },
-  { kind: 'phone', video: 'vistatech', vkind: 'm', src: '/real/vistatech-m.webp', fx: 0.055, fy: 0.03, fw: 0.072, r: '9 / 19.5', m: [5, 5, 24] },
-  { kind: 'web', back: true, video: 'errormakesclever', src: '/real/errormakesclever-d.webp', url: 'errormakesclever.com', fx: 0.73, fy: 0.2, fw: 0.26, r: '16 / 10.8', m: [33, 4, 62] },
-  { kind: 'phone', src: '/campaigns/pookie/mobile.jpg', fx: 0.86, fy: 0.42, fw: 0.07, r: '9 / 19.5', tag: ['cmo', 'Valentine’s campaign'], m: [76, 64, 19] },
-  { kind: 'web', src: '/shots/narpaviproperties-card.webp', url: 'narpaviproperties.com', fx: 0.79, fy: 0.025, fw: 0.19, r: '16 / 11', tag: ['cto', 'Real estate website'], m: [3, 79, 38] },
-];
-
-/* Back pictures, in trail order along the curve (top right to bottom left). */
-const BACKS = [
-  { src: '/shots/insightconsulting-mobile.webp', l: 82, t: -6, w: 6, r: '9 / 16', pos: 'center top' },
-  { src: '/shots/insightconsulting-card.webp', l: 66, t: -4, w: 13, r: '16 / 10.5' },
-  { src: '/shots/agneljohn-card.webp', l: 46, t: 6, w: 17, r: '16 / 10.5' },
-  { src: '/shots/townscholar-card.webp', l: 33, t: 30, w: 12, r: '16 / 10.5' },
-  { src: '/shots/sarancastle-mobile.webp', l: 22, t: 44, w: 6.5, r: '9 / 16', pos: 'center top' },
-  { src: '/shots/hrlearnershub-card.webp', l: 6, t: 58, w: 13, r: '16 / 10.5' },
-];
 
 /*
  * After the intro: the work, big. Two rows of real sites and phones that
@@ -103,50 +71,78 @@ function HeroFlow() {
   );
 }
 
-function HeroFrame({ f, i }) {
-  const media = f.video
-    ? <LoopVideo name={f.video} kind={f.vkind || 'd'} eager />
-    : <img src={f.src} alt="" decoding="async" {...(i === 1 ? { fetchpriority: 'high' } : {})} />;
+/* Real client founders, shown in the hero's trust row and floating cards. */
+const FOUNDERS = [
+  { img: '/people/agnel.webp', name: 'Agnel John', brand: 'Error Makes Clever', did: 'Course funnels · Website' },
+  { img: '/people/saranya.webp', name: 'Saranya Durairajan', brand: 'Saran Castle', did: 'E-commerce · Bookings' },
+  { img: '/people/shyam.webp', name: 'Shyam', brand: 'CutsCoffeeStudio', did: 'Brand site · Courses' },
+  { img: '/people/epaphra.webp', name: 'Epaphra T', brand: 'Town Scholar', did: 'Creator course page' },
+  { img: '/people/navin.webp', name: 'Navin', brand: 'HR Learners Hub', did: 'Programme site' },
+];
+
+function Founder({ f, className = '' }) {
   return (
-    <span className="ehf__win">
-      {f.kind === 'web' && <span className="ehf__bar"><em>{f.url}</em></span>}
-      {f.kind === 'flow' ? <HeroFlow /> : <span className="ehf__media">{media}</span>}
+    <span className={`xprof ${className}`.trim()}>
+      <img src={f.img} alt="" width="96" height="96" decoding="async" />
+      <span className="xprof__t"><b>{f.name}</b><small>{f.brand}</small></span>
+      <span className="xprof__did">{f.did}</span>
     </span>
   );
 }
 
 function Hero() {
   return (
-    <section className="ehero" data-hero data-chapter="Intro" aria-labelledby="ehero-title">
-      <div className="ehero__pin">
-        <div className="ehero__words">
-          <span className="ehero__mark" aria-hidden="true">
-            <span className="ehero__eyebrow">Technology <i /> Marketing <i /> AI automation</span>
-          </span>
-          <h1 className="edisplay edisplay--hero" id="ehero-title" data-hero-title>
-            <span className="emask"><span className="eline">Your CTO.</span></span>{' '}
-            <span className="emask"><span className="eline is-i">Your CMO.</span></span>{' '}
-            <span className="emask"><span className="eline">Your AI team.</span></span>{' '}
-            <span className="emask"><span className="eline">One crew.</span></span>
-          </h1>
+    <section className="xhero" data-chapter="Intro" aria-labelledby="xhero-title">
+      <div className="xhero__glow" aria-hidden="true" />
+      <div className="xhero__in">
+        <p className="xhero__eyebrow xin" style={{ '--d': 0 }}>
+          <span className="xhero__live" aria-hidden="true" />
+          Technology <i aria-hidden="true">·</i> Marketing <i aria-hidden="true">·</i> AI automation
+        </p>
+        <h1 className="xhero__title" id="xhero-title">
+          <span className="xhero__line xin" style={{ '--d': 1 }}>Build it. Market it.</span>
+          <span className="xhero__line xin" style={{ '--d': 2 }}>Automate it. <em>One crew.</em></span>
+        </h1>
+        <p className="xhero__lede xin" style={{ '--d': 3 }}>
+          Crewmate is the CTO, CMO and AI team your business never had to hire. We build your website and software, run the
+          campaigns that bring customers in and automate the follow-up, so growth stops depending on you doing everything.
+        </p>
+        <div className="xhero__ctas xin" style={{ '--d': 4 }}>
+          <StartButton source="Hero" requirement="Complete business ecosystem" title={<>Get your free <em>growth plan.</em></>}>Get my free growth plan</StartButton>
+          <Link to="/work" className="xhero__ghost" data-cursor="hover">See the work <Arrow /></Link>
         </div>
-
-        {FRONTS.map((f, i) => (
-          <span
-            key={i}
-            className={`ehf ehf--${f.kind}${f.back ? ' ehf--back' : ''}${f.m[2] ? '' : ' ehf--wide'}`}
-            aria-hidden="true"
-            style={{ '--fx': f.fx, '--fy': f.fy, '--fw': f.fw, '--r': f.r, '--mx': `${f.m[0]}%`, '--my': `${f.m[1]}%`, '--mw': `${f.m[2]}vw` }}
-          >
-            <span className="ehf__i">
-              <HeroFrame f={f} i={i} />
-              {f.tag && <span className={`ehf__tag ehf__tag--${f.tag[0]}`}><i />{CREW_TAG[f.tag[0]]}<em>{f.tag[1]}</em></span>}
-            </span>
+        <div className="xhero__trust xin" style={{ '--d': 5 }}>
+          <span className="xhero__faces" aria-hidden="true">
+            {FOUNDERS.map((f) => <img key={f.name} src={f.img} alt="" width="64" height="64" decoding="async" />)}
           </span>
-        ))}
+          <span>Trusted by founders at <b>Error Makes Clever</b>, <b>Vista Tech</b>, <b>Saran Castle</b> and more</span>
+        </div>
+      </div>
 
-        <Trail items={BACKS} className="etrail--hero" mode="hero" />
-        <span className="ehero__cue" aria-hidden="true"><i /></span>
+      {/* Real work and real clients, drifting around the headline (wide screens). */}
+      <div className="xhero__float" aria-hidden="true">
+        <span className="xfl xfl--web xfl--a">
+          <span className="xfl__bar"><em>errormakesclever.com</em></span>
+          <span className="xfl__media"><LoopVideo name="errormakesclever" eager /></span>
+          <span className="xfl__tag xfl__tag--cto"><i />CTO<em>Edtech platform</em></span>
+        </span>
+        <Founder f={FOUNDERS[0]} className="xfl xfl--b" />
+        <span className="xfl xfl--phone xfl--c">
+          <span className="xfl__media"><LoopVideo name="vistatech" kind="m" eager /></span>
+        </span>
+        <span className="xfl xfl--flow xfl--d"><HeroFlow /><span className="xfl__tag xfl__tag--ai"><i />AI team<em>Lead follow-up</em></span></span>
+        <Founder f={FOUNDERS[1]} className="xfl xfl--e" />
+        <span className="xfl xfl--phone xfl--f">
+          <span className="xfl__media"><img src="/campaigns/pookie/mobile.jpg" alt="" decoding="async" /></span>
+          <span className="xfl__tag xfl__tag--cmo"><i />CMO<em>Valentine’s campaign</em></span>
+        </span>
+      </div>
+
+      {/* Phones: the same clients as a gentle moving strip. */}
+      <div className="xhero__strip" aria-hidden="true">
+        <div className="xhero__striprow">
+          {[...FOUNDERS, ...FOUNDERS].map((f, i) => <Founder key={i} f={f} />)}
+        </div>
       </div>
     </section>
   );
@@ -178,12 +174,12 @@ function Intro() {
       <Connector />
       <div className="ewrap ewrap--narrow ecenter">
         <p className="estatement" data-split>
-          We are crew for every business. <em>Your CTO, your CMO and your automation team,</em> under one roof.
+          Most owners juggle a developer, an agency and a freelancer. <em>We replace all three with one crew</em> that answers for the result.
         </p>
         <p className="elede" data-split data-delay="0.15">{brand.promise}</p>
         <div className="ectas" data-rise>
           <StartButton source="Intro" requirement="Complete business ecosystem" />
-          <Link to="/work" className="elink" data-cursor="hover">See our work <Arrow /></Link>
+          <Link to="/work" className="elink" data-cursor="hover">See the work <Arrow /></Link>
         </div>
         <p className="ekeywords" data-rise>{hero.eyebrow}</p>
       </div>
@@ -214,7 +210,7 @@ function Meet() {
       <div className="ewrap cm-philo">
         {intro.philosophy.map((p, i) => (
           <div className="cm-philo__item" key={p.title} data-rise>
-            <span>( {String(i + 1).padStart(2, '0')} )</span>
+            <span className="cm-philo__top"><Ico name={p.title} /><span>{String(i + 1).padStart(2, '0')}</span></span>
             <h3>{p.title}</h3>
             <p>{p.body}</p>
           </div>
@@ -226,23 +222,28 @@ function Meet() {
 
 /** Chapter 04: three crews, one mission. A pinned story that switches slides on scroll. */
 const SLIDES = [
-  ...crews.map((c) => ({ key: c.key, word: c.name, head: c.name, lead: `${c.role}. ${c.verb}`, body: c.body, points: c.points, to: c.to })),
-  { key: 'connected', word: 'One mission', head: 'One mission', lead: 'Three crews, working as one.', body: 'Technology gives the business its foundation, Growth brings the demand and Intelligence removes the effort. Planned together, they become a single system that runs your whole business.', points: [], to: null },
+  ...crews.map((c) => ({ key: c.key, step: c.name, role: c.role, head: c.verb.replace(/\.$/, ''), body: c.body, points: c.points, to: c.to, name: c.name })),
+  { key: 'connected', step: 'One mission', role: 'All three, together', head: 'Run as one system', body: 'Technology gives the business its foundation, Growth brings the demand and Intelligence removes the effort. Planned together by one crew, they stop being three vendors and become one system that grows your business.', points: [], to: null },
 ];
 
 function Crews() {
   return (
-    <section className="estory" data-story={SLIDES.length} data-chapter="Three crews" style={{ '--n': SLIDES.length }} aria-labelledby="estory-title" id="crews">
+    <section className="estory xstory" data-story={SLIDES.length} data-chapter="Three crews" style={{ '--n': SLIDES.length }} aria-labelledby="estory-title" id="crews">
       <div className="estory__pin">
-        {SLIDES.map((s, i) => (
-          <p key={s.key} className={`estory__word${i === 0 ? ' is-active' : ''}`} data-slide={i} aria-hidden="true">{s.word}</p>
-        ))}
         <div className="estory__glow" aria-hidden="true" />
 
-        <header className="estory__top">
-          <p className="elabel elabel--light"><span className="elabel__n">[&thinsp;04&thinsp;]</span><span className="elabel__t">Three crews. One mission.</span></p>
+        <header className="xstory__top">
+          <p className="xstory__kicker"><span>04</span>Three crews. One mission.</p>
           <h2 id="estory-title" className="esr">Three crews, one mission: Technology builds the foundation, Growth builds the demand and Intelligence builds the efficiency.</h2>
-          <p className="estory__count" aria-hidden="true"><span data-story-count>01</span><i>/</i>{String(SLIDES.length).padStart(2, '0')}</p>
+          <ol className="xstory__steps" aria-hidden="true">
+            {SLIDES.map((s, i) => (
+              <li key={s.key} className={i === 0 ? 'is-active' : undefined} data-slide={i} style={{ '--i': i }}>
+                <span className="xstory__n">{String(i + 1).padStart(2, '0')}</span>
+                <span className="xstory__s">{s.step}</span>
+                <i className="xstory__bar" />
+              </li>
+            ))}
+          </ol>
         </header>
 
         {SLIDES.map((s, i) => (
@@ -251,16 +252,14 @@ function Crews() {
               <CrewScene kind={s.key} />
             </div>
             <div className="estory__text">
-              <h3 className="estory__h"><span className="emask"><span className="eline">{s.head}</span></span></h3>
-              <p className="estory__lead">{s.lead}</p>
+              <p className="xstory__role">{s.role}</p>
+              <h3 className="estory__h"><span className="emask"><span className="eline">{s.head}<em>.</em></span></span></h3>
               <p className="estory__p">{s.body}</p>
-              {s.points.length > 0 && <ul className="estory__pts">{s.points.map((t) => <li key={t}>{t}</li>)}</ul>}
-              {s.to && <Link to={s.to} className="estory__more" tabIndex={i === 0 ? 0 : -1} data-cursor="hover">Explore {s.head} <Arrow /></Link>}
+              {s.points.length > 0 && <ul className="estory__pts xstory__pts">{s.points.map((t) => <li key={t}><PiCheckBold aria-hidden="true" />{t}</li>)}</ul>}
+              {s.to && <Link to={s.to} className="estory__more" tabIndex={i === 0 ? 0 : -1} data-cursor="hover">Explore {s.name} <Arrow /></Link>}
             </div>
           </article>
         ))}
-
-        <div className="estory__bar" aria-hidden="true"><i /></div>
       </div>
     </section>
   );
@@ -278,11 +277,11 @@ function BuiltAround() {
       <div className="ewrap ecompare">
         <div className="ecompare__col" data-rise>
           <p className="ecompare__h">One-size-fits-all</p>
-          <ul>{builtAround.generic.map((t) => <li key={t}><span className="eno" aria-hidden="true" />{t}</li>)}</ul>
+          <ul>{builtAround.generic.map((t) => <li key={t}><PiXCircleFill className="xno" aria-hidden="true" />{t}</li>)}</ul>
         </div>
         <div className="ecompare__col is-own" data-rise>
           <p className="ecompare__h"><em>Built around</em> your business</p>
-          <ul>{builtAround.custom.map((t) => <li key={t}><span className="eyes" aria-hidden="true" />{t}</li>)}</ul>
+          <ul>{builtAround.custom.map((t) => <li key={t}><PiCheckCircleFill className="xyes" aria-hidden="true" />{t}</li>)}</ul>
         </div>
       </div>
       <div className="ewrap cm-steps">
@@ -310,9 +309,9 @@ function Who() {
           </div>
         </header>
         <ol className="cm-who__list">
-          {audiences.map((a, i) => (
+          {audiences.map((a) => (
             <li className="cm-who__row" key={a.key} data-rise>
-              <span className="cm-who__n">( {String(i + 1).padStart(2, '0')} )</span>
+              <span className="cm-who__n"><Ico name={a.key} /></span>
               <h3>{a.name}</h3>
               <p>{a.body}</p>
               <ul className="cm-who__needs">{a.needs.map((n) => <li key={n}>{n}</li>)}</ul>
@@ -367,9 +366,9 @@ function Work() {
 
 /** The lead form, in the page rather than behind a button. */
 const LEAD_POINTS = [
-  ['A minute', 'Four fields. No long brief, no sales call to book.'],
-  ['A real reply', 'WhatsApp opens with your message written; our crew replies there.'],
-  ['A written plan', 'Scope, timeline and cost in writing before any work starts.'],
+  ['A free growth plan', 'Tell us where the business is going. We map the website, marketing and automation it needs to get there.'],
+  ['A call within one working day', 'A crew lead calls you, someone who will actually work on it, not a salesperson with a script.'],
+  ['Fixed scope, in writing', 'What we build, the timeline and the cost, agreed before any work starts. No surprises later.'],
 ];
 
 function LeadBand() {
@@ -378,15 +377,15 @@ function LeadBand() {
       <div className="ewrap cm-leadband__in">
         <div className="cm-leadband__copy">
           <Label>Start here</Label>
-          <h2 className="etitle etitle--xl" id="cm-lead-title" data-split>Tell us where your business is going. <em>We will show you the crew it needs.</em></h2>
+          <h2 className="etitle etitle--xl" id="cm-lead-title" data-split>Tell us where your business is going. <em>We will map the fastest way there.</em></h2>
           <ol className="cm-leadband__list">
-            {LEAD_POINTS.map(([t, b], i) => (
-              <li key={t} data-rise><span>{String(i + 1).padStart(2, '0')}</span><div><b>{t}</b><p>{b}</p></div></li>
+            {LEAD_POINTS.map(([t, b]) => (
+              <li key={t} data-rise><Ico name={t} /><div><b>{t}</b><p>{b}</p></div></li>
             ))}
           </ol>
         </div>
         <div className="cm-leadband__form" data-rise>
-          <p className="cm-apply__eyebrow">Build my business ecosystem</p>
+          <p className="cm-apply__eyebrow">Get your free growth plan</p>
           <LeadForm source="Home page form" />
         </div>
       </div>

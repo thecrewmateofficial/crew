@@ -1,21 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FaWhatsapp } from 'react-icons/fa6';
-import emailjs from 'emailjs-com';
+import { PiArrowRightBold, PiCheckCircleFill, PiLockSimpleFill } from 'react-icons/pi';
 import { REQUIREMENTS, COUNTRY_CODES, validateQuick, cleanText } from '../../lib/lead';
 import { getAttribution, getEngagement } from '../../lib/attribution';
 import { contact } from '../../data/site';
 
 const ENDPOINT = '/api/enquiry';
-const TIMEOUT_MS = 12000;
-const WA_NUMBER = '919150182615';
+const TIMEOUT_MS = 15000;
 
 const newKey = () =>
   (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`);
 
-/**
- * `keepalive` lets the request finish even when the visitor has already left
- * for WhatsApp (on phones the app takes over the screen straight away).
- */
 async function post(payload) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -25,7 +19,6 @@ async function post(payload) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
       signal: controller.signal,
-      keepalive: true,
     });
     let json = null;
     try { json = await res.json(); } catch { /* not JSON: treated as a failure below */ }
@@ -37,59 +30,8 @@ async function post(payload) {
   }
 }
 
-/**
- * Last resort when the lead register cannot be reached: email the enquiry to
- * the team through the EmailJS template the old contact form used. Skipped on
- * the local dev server so testing never sends real email.
- */
-async function emailFallback(values, brief, source) {
-  if (import.meta.env.DEV) return;
-  try {
-    await emailjs.send('service_hn5ucxf', 'template_pu4pcpa', {
-      firstName: values.name,
-      lastName: '',
-      phone: `${values.countryCode} ${values.phone}`,
-      email: '',
-      address: values.company,
-      requirements: `[NOT SAVED TO SHEET, add manually] ${values.requirement}${brief ? ` · ${brief}` : ''} · via ${source}`,
-    }, 'jYMFrRKVxl4NTIwRe');
-  } catch { /* nothing more we can do; the WhatsApp chat is still open */ }
-}
-
-/**
- * Saves the enquiry to the lead register without making the visitor wait.
- * The WhatsApp chat carries the conversation; this row is what makes sure a
- * visitor who opens WhatsApp but never presses send is still followed up.
- */
-async function saveLead({ key, values, brief, hp, elapsedMs, source }) {
-  const { status, json } = await post({
-    stage: 'quick', key, fields: values, hp, elapsedMs,
-    attribution: getAttribution(), engagement: getEngagement(), source,
-  });
-  if (status === 200 && json?.ok) {
-    try { window.localStorage.setItem('wz_lead_sent', String(Date.now())); } catch { /* storage blocked */ }
-    if (brief) await post({ stage: 'details', key, fields: { details: brief }, engagement: getEngagement() });
-    return;
-  }
-  // A 422 means the server judged the submission invalid or automated; the
-  // browser already checked the fields, so there is nothing to retry.
-  if (status === 422) return;
-  await emailFallback(values, brief, source);
-}
-
-/** The first message in the chat, already written for the visitor. */
-function whatsappHref(values, brief) {
-  const lines = [
-    'Hi Crewmate, I would like to start a project.',
-    '',
-    `Name: ${values.name}`,
-    `Business: ${values.company}`,
-    `Looking for: ${values.requirement}`,
-    `Phone: ${values.countryCode} ${values.phone}`,
-  ];
-  if (brief) lines.push('', `About the project: ${brief}`);
-  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
-}
+/** Remembered so the timed popup never asks someone who already enquired. */
+export const LEAD_SENT_KEY = 'cm_lead_sent';
 
 function Field({ label, error, optional, children }) {
   return (
@@ -102,16 +44,16 @@ function Field({ label, error, optional, children }) {
 }
 
 /**
- * The enquiry form. One step: the visitor fills four fields (and an optional
- * line about the project), presses the button, and lands in a WhatsApp chat
- * with all of it already typed. The lead is saved in the background.
+ * The enquiry form. The visitor fills it in, presses the button and stays on
+ * the page: the lead is saved, the team is emailed, and the visitor gets a
+ * confirmation email with their request number.
  */
-export default function LeadForm({ preset, source = 'Contact page', onClose, autoFocus = false, dark = false }) {
+export default function LeadForm({ preset, source = 'Contact page', autoFocus = false, dark = false, cta = 'Get my free growth plan' }) {
   const [errors, setErrors] = useState({});
-  const [opened, setOpened] = useState('');
+  const [state, setState] = useState({ phase: 'idle', leadId: '', code: '' });
   const [quick, setQuick] = useState({
     requirement: REQUIREMENTS.includes(preset?.requirement) ? preset.requirement : '',
-    name: '', company: '', countryCode: '+91', phone: '',
+    name: '', company: '', email: '', countryCode: '+91', phone: '',
   });
   const [brief, setBrief] = useState('');
   const [hp, setHp] = useState('');
@@ -125,30 +67,48 @@ export default function LeadForm({ preset, source = 'Contact page', onClose, aut
 
   const setQ = (name) => (e) => { setQuick((v) => ({ ...v, [name]: e.target.value })); setErrors((x) => ({ ...x, [name]: undefined })); };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    const checked = validateQuick(quick);
+    if (state.phase === 'sending') return;
+    const checked = validateQuick({ ...quick, details: brief });
     if (Object.keys(checked.errors).length) { setErrors(checked.errors); return; }
-    const note = cleanText(brief, 600);
-    const href = whatsappHref(checked.values, note);
+    setState({ phase: 'sending', leadId: '', code: '' });
 
-    // Opened inside the click itself, so no browser treats it as a popup.
-    const win = window.open(href, '_blank');
-    if (win) { try { win.opener = null; } catch { /* cross-origin already */ } }
-
-    saveLead({
-      key, values: checked.values, brief: note, hp,
-      elapsedMs: Date.now() - openedAt.current, source: origin,
+    const { status, json } = await post({
+      stage: 'quick', key, fields: { ...checked.values, details: cleanText(brief, 1500) }, hp,
+      elapsedMs: Date.now() - openedAt.current,
+      attribution: getAttribution(), engagement: getEngagement(), source: origin,
     });
 
-    if (!win) { window.location.href = href; return; }
-    if (onClose) { onClose(); return; }
-    setOpened(href);
+    if (status === 200 && json?.ok) {
+      try { window.localStorage.setItem(LEAD_SENT_KEY, String(Date.now())); } catch { /* storage blocked */ }
+      setState({ phase: 'done', leadId: json.leadId || '', code: '' });
+      return;
+    }
+    if (status === 422 && json?.errors) setErrors(json.errors);
+    setState({ phase: 'error', leadId: '', code: json?.code || 'network' });
   };
+
+  if (state.phase === 'done') {
+    const first = quick.name.trim().split(/\s+/)[0];
+    return (
+      <div className={`xdone${dark ? ' xdone--dark' : ''}`} role="status">
+        <span className="xdone__icon" aria-hidden="true"><PiCheckCircleFill /></span>
+        <h3>You’re in, {first}.</h3>
+        <p>
+          Your request {state.leadId && <b>{state.leadId}</b>} has reached our crew. We will call you on{' '}
+          <b>{quick.countryCode} {quick.phone}</b> within one working day with the first steps.
+        </p>
+        <p className="xdone__mail">A confirmation is on its way to <b>{quick.email}</b>.</p>
+      </div>
+    );
+  }
+
+  const sending = state.phase === 'sending';
 
   return (
     <form className={`xform${dark ? ' xform--dark' : ''}`} onSubmit={submit} noValidate>
-      <Field label="What are we building?" error={errors.requirement}>
+      <Field label="What do you need?" error={errors.requirement}>
         <select ref={firstRef} name="requirement" value={quick.requirement} onChange={setQ('requirement')} required>
           <option value="" disabled>Choose one</option>
           {REQUIREMENTS.map((x) => <option key={x}>{x}</option>)}
@@ -164,17 +124,22 @@ export default function LeadForm({ preset, source = 'Contact page', onClose, aut
         </Field>
       </div>
 
-      <Field label="WhatsApp number" error={errors.phone || errors.countryCode}>
-        <span className="xf__phone">
-          <select name="countryCode" autoComplete="tel-country-code" aria-label="Country code" value={quick.countryCode} onChange={setQ('countryCode')}>
-            {COUNTRY_CODES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <input type="tel" name="phone" autoComplete="tel-national" inputMode="numeric" placeholder="98765 43210" value={quick.phone} onChange={setQ('phone')} required />
-        </span>
-      </Field>
+      <div className="xform__row">
+        <Field label="Work email" error={errors.email}>
+          <input type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@company.com" value={quick.email} onChange={setQ('email')} required />
+        </Field>
+        <Field label="Phone number" error={errors.phone || errors.countryCode}>
+          <span className="xf__phone">
+            <select name="countryCode" autoComplete="tel-country-code" aria-label="Country code" value={quick.countryCode} onChange={setQ('countryCode')}>
+              {COUNTRY_CODES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <input type="tel" name="phone" autoComplete="tel-national" inputMode="numeric" placeholder="Mobile number" value={quick.phone} onChange={setQ('phone')} required />
+          </span>
+        </Field>
+      </div>
 
-      <Field label="Tell us a little about it" optional>
-        <textarea name="details" rows="2" placeholder="What should it do for your business?" value={brief} onChange={(e) => setBrief(e.target.value)} />
+      <Field label="What should it do for your business?" optional>
+        <textarea name="details" rows="2" placeholder="A line or two is enough" value={brief} onChange={(e) => setBrief(e.target.value)} />
       </Field>
 
       {/* Hidden from people; a filled value flags the lead for review. */}
@@ -182,17 +147,17 @@ export default function LeadForm({ preset, source = 'Contact page', onClose, aut
         <label>Leave this empty<input type="text" name="hp_notes" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></label>
       </div>
 
-      <button className="xform__submit" type="submit" data-cursor="hover">
-        <FaWhatsapp aria-hidden="true" /> Continue on WhatsApp
+      <button className="xform__submit" type="submit" data-cursor="hover" disabled={sending}>
+        <span>{sending ? 'Sending…' : cta}</span>
+        {!sending && <PiArrowRightBold aria-hidden="true" />}
       </button>
-      <p className="xform__fine">
-        Your message opens in WhatsApp, already written. Prefer a call? <a href={contact.phoneHref}>{contact.phone}</a>
-      </p>
 
-      {opened && (
-        <p className="xform__opened" role="status">
-          WhatsApp opened in a new tab. Not there? <a href={opened} target="_blank" rel="noopener noreferrer">Open the chat</a>
+      {state.phase === 'error' ? (
+        <p className="xform__err" role="alert">
+          {state.code === 'invalid' ? 'Please check the highlighted fields.' : <>We could not send it just now. Please try again, or call us on <a href={contact.phoneHref}>{contact.phone}</a>.</>}
         </p>
+      ) : (
+        <p className="xform__fine"><PiLockSimpleFill aria-hidden="true" /> Free, no obligation. Your details stay with our team.</p>
       )}
     </form>
   );

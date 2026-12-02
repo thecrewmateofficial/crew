@@ -16,10 +16,13 @@
  *   POST /api/admin/status             { table: "leads"|"applications", id, status }
  *   POST /api/admin/notes              { id, notes }  your own notes on a lead
  *   POST /api/admin/job                { slug, open: true|false }
+ *   GET  /api/admin/role?slug=...      one role with every field, for editing
+ *   POST /api/admin/role               add or edit a role (see saveRole)
+ *   POST /api/admin/delete             { table: "leads"|"applications"|"jobs", ids: [...] }  permanent
  */
 import { json, safeEqual } from '../../_lib/util.js';
 import { verifyPassword, makeSession, readSession, sessionCookie, tooManyFails, recordLogin } from '../../_lib/auth.js';
-import { getCv } from '../../_lib/cvstore.js';
+import { getCv, deleteCv } from '../../_lib/cvstore.js';
 
 const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Proposal sent', 'Won', 'Lost'];
 const APPLICATION_STATUSES = ['New', 'Shortlisted', 'Interview', 'Hired', 'Rejected'];
@@ -34,6 +37,42 @@ function csv(rows) {
     return `"${safe.replace(/"/g, '""')}"`;
   };
   return [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n');
+}
+
+const ROLE_TEXT = { title: 120, team: 60, location: 120, job_type: 60, experience: 60, degree: 120, hours: 60, days: 60, tagline: 400 };
+const lines = (v) => (Array.isArray(v) ? v : String(v ?? '').split('\n'))
+  .map((x) => String(x).replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 30).map((x) => x.slice(0, 300));
+const slugify = (t) => String(t).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
+
+/** Adds a role, or edits one when `original` names an existing slug. */
+async function saveRole(env, body) {
+  const v = {};
+  for (const [k, max] of Object.entries(ROLE_TEXT)) v[k] = String(body[k] ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+  const errors = {};
+  if (v.title.length < 2) errors.title = 'Enter the role title.';
+  const slug = slugify(body.slug || v.title);
+  if (!slug) errors.slug = 'The role needs a web address.';
+  const openings = Math.max(0, Math.min(999, Number.parseInt(body.openings, 10) || 0));
+  const sort = Math.max(-999, Math.min(999, Number.parseInt(body.sort, 10) || 0));
+  const duties = lines(body.duties); const skills = lines(body.skills); const benefits = lines(body.benefits);
+  if (!duties.length) errors.duties = 'Add at least one duty.';
+  if (Object.keys(errors).length) return json({ ok: false, code: 'invalid', errors }, 422);
+
+  const original = String(body.original || '');
+  const clash = await env.DB.prepare('SELECT slug FROM jobs WHERE slug = ?').bind(slug).first();
+  if (clash && clash.slug !== original) return json({ ok: false, code: 'invalid', errors: { slug: 'Another role already uses this web address.' } }, 422);
+
+  const vals = [slug, v.title, v.team, v.location, v.job_type, v.experience, v.degree, openings, v.hours, v.days, v.tagline,
+    JSON.stringify(duties), JSON.stringify(skills), JSON.stringify(benefits), body.is_open === false ? 0 : 1, sort];
+  if (original) {
+    const res = await env.DB.prepare(`UPDATE jobs SET slug = ?, title = ?, team = ?, location = ?, job_type = ?, experience = ?, degree = ?,
+      openings = ?, hours = ?, days = ?, tagline = ?, duties = ?, skills = ?, benefits = ?, is_open = ?, sort = ? WHERE slug = ?`).bind(...vals, original).run();
+    if (!res.meta?.changes) return json({ ok: false, code: 'not_found' }, 404);
+  } else {
+    await env.DB.prepare(`INSERT INTO jobs (slug, title, team, location, job_type, experience, degree, openings, hours, days, tagline, duties, skills, benefits, is_open, sort)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(...vals).run();
+  }
+  return json({ ok: true, slug });
 }
 
 async function readJson(request) {
@@ -146,6 +185,37 @@ export async function onRequest({ request, env, params }) {
     if (!body || typeof body.open !== 'boolean') return json({ ok: false, code: 'invalid' }, 422);
     const res = await env.DB.prepare('UPDATE jobs SET is_open = ? WHERE slug = ?').bind(body.open ? 1 : 0, String(body.slug || '')).run();
     return json({ ok: true, changed: res.meta?.changes ?? 0 });
+  }
+
+  if (method === 'GET' && path === 'role') {
+    const row = await env.DB.prepare('SELECT * FROM jobs WHERE slug = ?').bind(url.searchParams.get('slug') || '').first();
+    if (!row) return json({ ok: false, code: 'not_found' }, 404);
+    const list = (x) => { try { const a = JSON.parse(x || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+    return json({ ok: true, role: { ...row, duties: list(row.duties), skills: list(row.skills), benefits: list(row.benefits) } });
+  }
+
+  if (method === 'POST' && path === 'role') {
+    const body = await readJson(request);
+    if (!body) return json({ ok: false, code: 'bad_json' }, 400);
+    return saveRole(env, body);
+  }
+
+  if (method === 'POST' && path === 'delete') {
+    const body = await readJson(request);
+    const table = body?.table;
+    const ids = Array.isArray(body?.ids) ? body.ids.map(String).filter(Boolean).slice(0, 500) : [];
+    if (!['leads', 'applications', 'jobs'].includes(table) || !ids.length) return json({ ok: false, code: 'invalid' }, 422);
+    const key = table === 'jobs' ? 'slug' : 'id';
+    let removed = 0;
+    for (const id of ids) {
+      if (table === 'applications') {
+        const row = await env.DB.prepare('SELECT resume_key FROM applications WHERE id = ?').bind(id).first();
+        if (row?.resume_key) await deleteCv(env, row.resume_key);
+      }
+      const res = await env.DB.prepare(`DELETE FROM ${table} WHERE ${key} = ?`).bind(id).run();
+      removed += res.meta?.changes ?? 0;
+    }
+    return json({ ok: true, removed });
   }
 
   return json({ ok: false, code: 'not_found' }, 404);

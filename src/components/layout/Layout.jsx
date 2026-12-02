@@ -9,6 +9,7 @@ import OrganizationSchema from '../seo/OrganizationSchema';
 import ChapterPill from './ChapterPill';
 import { LeadProvider } from '../lead/LeadContext';
 import LeadModal from '../lead/LeadModal';
+import AutoLeadPopup from '../lead/AutoLeadPopup';
 import { trackPageView } from '../../lib/attribution';
 
 /** App shell: smooth scroll, cursor, preloader, nav and footer. */
@@ -46,6 +47,7 @@ export default function Layout({ children }) {
       <SiteFooter />
       <ChapterPill />
       <LeadModal />
+      {!import.meta.env.SSR && <AutoLeadPopup />}
     </LeadProvider>
   );
 }

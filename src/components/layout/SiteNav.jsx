@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaWhatsapp, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { navLinks, contact } from '../../data/site';
 import { lockScroll, unlockScroll } from '../../lib/smooth';
 import BrandMark from './BrandMark';
 import { useLead, leadClick } from '../lead/useLead';
 
 const MENU = [{ to: '/', label: 'Home' }, ...navLinks];
+/* Shown in the bar on wide screens; everything else lives in the menu. */
+const BAR = [
+  { to: '/technology', label: 'Technology' },
+  { to: '/growth', label: 'Marketing' },
+  { to: '/ai-automation', label: 'AI automation' },
+  { to: '/work', label: 'Work' },
+  { to: '/blog', label: 'Insights' },
+];
 
 /**
  * Editorial chrome: the logo sits at the top of the page and scrolls away
@@ -30,10 +38,35 @@ export default function SiteNav() {
 
   useEffect(() => () => unlockScroll(), []);
 
+  // The bar gains a solid glass background once the page has moved.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   return (
-    <header className={`enav${open ? ' is-open' : ''}${location.pathname === '/' ? ' enav--home' : ''}`}>
+    <header className={`enav xnav${open ? ' is-open' : ''}${scrolled ? ' is-scrolled' : ''}${location.pathname === '/' ? ' enav--home' : ''}`}>
+      <div className="xnav__bar">
       <Link className="enav__brand" to="/" aria-label="Crewmate home" data-cursor="hover">
         <BrandMark />
+      </Link>
+
+      <nav className="xnav__links" aria-label="Main">
+        {BAR.map((l) => (
+          <Link key={l.to} to={l.to} className={location.pathname.startsWith(l.to) ? 'is-current' : undefined} data-cursor="hover">{l.label}</Link>
+        ))}
+      </nav>
+
+      <Link
+        to="/contact"
+        className="xnav__cta"
+        data-cursor="hover"
+        onClick={leadClick(openLead, { source: 'Navbar' })}
+      >
+        Free growth plan
       </Link>
 
       <button
@@ -48,6 +81,7 @@ export default function SiteNav() {
         <span className="enav__label" aria-hidden="true">{open ? 'Close' : 'Menu'}</span>
         <span className="enav__circle" aria-hidden="true"><i /><i /></span>
       </button>
+      </div>
 
       <div className="emenu" id="emenu" aria-hidden={!open} data-lenis-prevent>
         <div className="emenu__in">
@@ -76,15 +110,13 @@ export default function SiteNav() {
               tabIndex={open ? 0 : -1}
               onClick={(e) => { setOpen(false); leadClick(openLead, { source: 'Menu' })(e); }}
             >
-              <span>Build my business ecosystem</span>
+              <span>Get my free growth plan</span>
             </Link>
             <p className="emenu__k">Reach us</p>
             <a href={`mailto:${contact.email}`} tabIndex={open ? 0 : -1}>{contact.email}</a>
             <a href={contact.phoneHref} tabIndex={open ? 0 : -1}>{contact.phone}</a>
             <div className="emenu__social">
               <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" tabIndex={open ? 0 : -1}><FaWhatsapp /></a>
-              <a href={contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" tabIndex={open ? 0 : -1}><FaInstagram /></a>
-              <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" tabIndex={open ? 0 : -1}><FaLinkedinIn /></a>
             </div>
           </aside>
         </div>

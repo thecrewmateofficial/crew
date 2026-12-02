@@ -126,11 +126,31 @@ export function Careers() {
   );
 }
 
+/** A role from the built-in list, or one added in the admin dashboard. */
+function useJob(slug) {
+  const builtIn = jobBySlug(slug);
+  const [state, setState] = useState({ job: builtIn, done: Boolean(builtIn) });
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/jobs').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!alive) return;
+      const live = d?.ok && Array.isArray(d.jobs) ? d.jobs.find((j) => j.slug === slug) : null;
+      setState({ job: live || builtIn, done: true });
+    }).catch(() => { if (alive) setState({ job: builtIn, done: true }); });
+    return () => { alive = false; };
+  }, [slug, builtIn]);
+  return state;
+}
+
 export function Job() {
-  useEditorial();
   const { slug } = useParams();
-  const job = jobBySlug(slug);
-  if (!job) return <NotFound />;
+  const { job, done } = useJob(slug);
+  if (!job) return done ? <NotFound /> : <div className="e cm-careers" style={{ minHeight: '80vh' }} aria-busy="true" />;
+  return <JobView job={job} />;
+}
+
+function JobView({ job }) {
+  useEditorial();
   const facts = [
     ['Crew', job.team], ['Location', job.location], ['Type', job.type], ['Experience', job.experience],
     ['Qualification', job.degree], ['Openings', job.openings], ['Hours', job.hours], ['Work week', job.days],
@@ -159,9 +179,9 @@ export function Job() {
         <div className="ewrap cm-jobgrid">
           <div className="cm-job__text">
             <h2>What you will do</h2>
-            <ul>{job.duties.map((d) => <li key={d}>{d}</li>)}</ul>
+            <ul>{(job.duties || []).map((d) => <li key={d}>{d}</li>)}</ul>
             <h2>Skills we look for</h2>
-            <ul className="cm-job__skills">{job.skills.map((d) => <li key={d}>{d}</li>)}</ul>
+            {job.skills?.length > 0 && <ul className="cm-job__skills">{job.skills.map((d) => <li key={d}>{d}</li>)}</ul>}
             {job.benefits?.length > 0 && (<><h2>What you get</h2><ul>{job.benefits.map((d) => <li key={d}>{d}</li>)}</ul></>)}
             <p className="cm-job__back"><Link to="/careers" className="elink">All open roles <Arrow /></Link></p>
           </div>

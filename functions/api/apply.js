@@ -9,7 +9,7 @@ import { validateApplication, checkResume, RESUME_TYPES, RESUME_MAX_BYTES } from
 import { makeId, istStamp, isAllowedOrigin } from '../../server/enquiry.js';
 import { jobs as builtInJobs } from '../../src/data/careers.js';
 import { json, allowedHosts, rowsHtml, escapeHtml, toBase64 } from '../_lib/util.js';
-import { sendMail, teamInbox } from '../_lib/mail.js';
+import { sendMail, teamInbox, replyAddress, visitorMailHtml } from '../_lib/mail.js';
 import { putCv } from '../_lib/cvstore.js';
 
 async function openRoles(env) {
@@ -75,11 +75,19 @@ export async function onRequestPost(context) {
     }),
     sendMail(env, {
       to: values.email,
-      subject: `We have your application for ${values.role}`,
-      html: `<p style="font:15px/1.6 sans-serif">Hi ${escapeHtml(values.name.split(' ')[0])},</p>
-        <p style="font:15px/1.6 sans-serif">Thank you for applying for the <b>${escapeHtml(values.role)}</b> role at Crewmate. Your reference is <b>${id}</b>.</p>
-        <p style="font:15px/1.6 sans-serif">Our hiring team reads every application. If your profile fits the role, we will contact you about the next step.</p>
-        <p style="font:15px/1.6 sans-serif">The Crewmate team</p>`,
+      replyTo: replyAddress(env),
+      subject: `We have your application for ${values.role} (${id})`,
+      html: visitorMailHtml({
+        heading: `Thanks for applying, ${values.name.split(' ')[0]}.`,
+        intro: `Your application for the ${values.role} role at Crewmate has reached our hiring team. Your reference is ${id}.`,
+        rows: [['Reference', id], ['Role', values.role], ['Name', values.name], ['Phone', values.phone], ['CV', safeName]],
+        next: [
+          'Our hiring team reads every application and CV.',
+          'If your profile fits the role, we call or email you to set up a conversation.',
+          'Shortlisted people get a short task or interview before an offer.',
+        ],
+        sign: 'The Crewmate hiring team',
+      }),
     }),
   ]).catch((e) => console.error('[apply] mail', e)));
 

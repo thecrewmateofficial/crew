@@ -9,8 +9,11 @@
  * becomes a link.
  */
 
+import { techGuides } from './blogTech.js';
+
 const allPosts = [
   /* ---------------- guides ---------------- */
+  ...techGuides,
   {
     slug: 'how-much-does-a-business-website-cost',
     title: 'How much does a business website cost? An honest breakdown',

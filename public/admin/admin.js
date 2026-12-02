@@ -6,7 +6,7 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const API = '/api/admin';
-  const state = { tab: 'leads', rows: [], summary: null, current: null };
+  const state = { tab: 'leads', rows: [], summary: null, current: null, selected: new Set() };
 
   const TABS = {
     leads: {
@@ -34,6 +34,7 @@
     jobs: {
       cols: [['title', 'Role'], ['team', 'Team'], ['location', 'Location'], ['job_type', 'Type'], ['openings', 'Openings'], ['is_open', 'Status']],
       search: ['title', 'team', 'location', 'slug'],
+      key: 'slug',
     },
   };
 
@@ -64,7 +65,7 @@
       : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Crewmate-Admin': '1' }, body: JSON.stringify(body) });
     const data = await res.json().catch(() => ({ ok: false }));
     if (res.status === 401 && path !== 'login') { showLogin(); throw new Error('signed out'); }
-    if (!res.ok || !data.ok) { const e = new Error(data.code || `HTTP ${res.status}`); e.code = data.code; throw e; }
+    if (!res.ok || !data.ok) { const e = new Error(data.code || `HTTP ${res.status}`); e.code = data.code; e.data = data; throw e; }
     return data;
   }
 
@@ -130,6 +131,9 @@
     const statuses = tab === 'leads' ? state.summary?.leadStatuses : tab === 'applications' ? state.summary?.applicationStatuses : ['Open', 'Closed'];
     filter.replaceChildren(el('option', { value: '' }, 'All statuses'), ...(statuses || []).map((s) => el('option', { value: s }, s)));
     $('#csv').hidden = tab === 'jobs';
+    $('#add-role').hidden = tab !== 'jobs';
+    state.selected.clear();
+    syncSelection();
     $('#csv').href = `${API}/${tab}?format=csv`;
     $('#q').value = '';
     const data = await api(tab);
@@ -149,13 +153,20 @@
       return !q || conf.search.some((k) => String(r[k] ?? '').toLowerCase().includes(q));
     });
 
-    $('#table thead').replaceChildren(el('tr', {}, conf.cols.map(([, l]) => el('th', {}, l)), state.tab === 'jobs' ? el('th', {}, '') : []));
+    const keyOf = (r) => String(r[conf.key || 'id']);
+    const all = el('input', { type: 'checkbox', 'aria-label': 'Select all',
+      onclick: (e) => { e.stopPropagation(); rows.forEach((r) => (e.target.checked ? state.selected.add(keyOf(r)) : state.selected.delete(keyOf(r)))); render(); } });
+    all.checked = rows.length > 0 && rows.every((r) => state.selected.has(keyOf(r)));
+    $('#table thead').replaceChildren(el('tr', {}, el('th', { class: 'sel' }, all), conf.cols.map(([, l]) => el('th', {}, l)), state.tab === 'jobs' ? el('th', {}, '') : []));
     $('#table tbody').replaceChildren(...rows.map((r) => {
-      const cells = conf.cols.map(([k]) => {
+      const box = el('input', { type: 'checkbox', 'aria-label': 'Select row',
+        onclick: (e) => { e.stopPropagation(); if (e.target.checked) state.selected.add(keyOf(r)); else state.selected.delete(keyOf(r)); syncSelection(); e.target.closest('tr').classList.toggle('is-selected', e.target.checked); } });
+      box.checked = state.selected.has(keyOf(r));
+      const cells = [el('td', { class: 'sel', onclick: (e) => e.stopPropagation() }, box), ...conf.cols.map(([k]) => {
         if (k === 'status') return el('td', {}, el('span', { class: `pill pill--${String(r.status).replace(/\s/g, '')}` }, r.status));
         if (k === 'is_open') return el('td', {}, el('span', { class: `pill pill--${r.is_open ? 'open' : 'closed'}` }, r.is_open ? 'Open' : 'Closed'));
         return el('td', { class: 'wrap' }, String(r[k] ?? ''));
-      });
+      })];
       if (state.tab === 'jobs') {
         cells.push(el('td', {}, el('button', {
           type: 'button',
@@ -169,11 +180,36 @@
             loadSummary();
           },
         }, r.is_open ? 'Close role' : 'Reopen')));
-        return el('tr', {}, cells);
+        return el('tr', { class: box.checked ? 'is-selected' : '', onclick: () => openRole(r.slug) }, cells);
       }
-      return el('tr', { onclick: () => openDetail(r) }, cells);
+      return el('tr', { class: box.checked ? 'is-selected' : '', onclick: () => openDetail(r) }, cells);
     }));
     $('#empty').hidden = rows.length > 0;
+    syncSelection();
+  }
+
+  function syncSelection() {
+    const n = state.selected.size;
+    const b = $('#del-sel');
+    b.hidden = n === 0;
+    b.textContent = `Delete ${n} selected`;
+  }
+
+  const NOUN = { leads: ['lead', 'leads'], applications: ['application', 'applications'], jobs: ['role', 'roles'] };
+
+  /** Permanent delete, after a plain confirmation. Applications take their CV with them. */
+  async function removeRows(table, ids) {
+    const [one, many] = NOUN[table];
+    const what = ids.length === 1 ? `this ${one}` : `${ids.length} ${many}`;
+    const extra = table === 'applications' ? ' Their CVs are deleted too.' : '';
+    if (!window.confirm(`Delete ${what} permanently?${extra} This cannot be undone.`)) return false;
+    const d = await api('delete', { table, ids });
+    toast(`Deleted ${d.removed} ${d.removed === 1 ? one : many}`);
+    state.selected.clear();
+    closeDrawer();
+    await loadSummary();
+    await loadTab(table);
+    return true;
   }
 
   /* ---------- detail ---------- */
@@ -220,6 +256,9 @@
         },
       }, 'Save notes')));
     }
+    actions.push(el('div', { class: 'danger-zone' },
+      el('span', {}, `Remove this ${isLead ? 'lead' : 'application'} and everything saved with it.`),
+      el('button', { type: 'button', class: 'btn btn--danger', onclick: () => removeRows(state.tab, [r.id]).catch(() => toast('Could not delete')) }, 'Delete')));
     $('#actions').replaceChildren(...actions.flat());
 
     const items = Object.entries(r).filter(([k, v]) => !conf.hidden.includes(k) && v !== null && String(v).trim() !== '');
@@ -232,6 +271,76 @@
     $('#close').focus();
   }
 
+  /* ---------- roles: add and edit ---------- */
+  const ROLE_FIELDS = [
+    ['title', 'Role title', 'input'], ['slug', 'Web address', 'input', 'crewmate.in/careers/…  Leave empty to make one from the title.'],
+    ['team', 'Crew', 'input', 'Technology, Growth, Intelligence…'], ['location', 'Location', 'input', 'Chennai, Trichy'],
+    ['job_type', 'Type', 'input', 'Full Time, Internship…'], ['experience', 'Experience', 'input', '0 to 2 years'],
+    ['degree', 'Qualification', 'input'], ['openings', 'Openings', 'number'],
+    ['hours', 'Hours', 'input', '10:30 AM to 6:30 PM'], ['days', 'Work week', 'input', '5 Days'],
+    ['tagline', 'One-line summary', 'textarea'],
+    ['duties', 'What they will do', 'lines', 'One per line'], ['skills', 'Skills', 'lines', 'One per line'],
+    ['benefits', 'What they get', 'lines', 'One per line (optional)'], ['sort', 'Order on the page', 'number', 'Lower shows first'],
+  ];
+
+  async function openRole(slug) {
+    let role = { is_open: 1, openings: 1, sort: 0, duties: [], skills: [], benefits: [] };
+    if (slug) role = (await api(`role?slug=${encodeURIComponent(slug)}`)).role;
+    state.current = role;
+    $('#drawer-title').textContent = slug ? `Edit role · ${role.title}` : 'Add a role';
+    $('#fields').replaceChildren();
+
+    const inputs = {};
+    const errs = {};
+    const form = el('form', { class: 'roleform', novalidate: true });
+    const pairs = [];
+    ROLE_FIELDS.forEach(([k, label, kind, hint]) => {
+      const v = role[k];
+      const input = kind === 'textarea' || kind === 'lines'
+        ? el('textarea', { name: k, placeholder: hint || '' })
+        : el('input', { name: k, type: kind === 'number' ? 'number' : 'text', placeholder: hint || '' });
+      input.value = kind === 'lines' ? (v || []).join('\n') : (v ?? '');
+      inputs[k] = input;
+      errs[k] = el('span', { class: 'err' });
+      pairs.push(el('label', {}, label, kind === 'lines' && hint ? el('small', {}, hint) : [], input, errs[k]));
+    });
+    const open = el('input', { type: 'checkbox', name: 'is_open' });
+    open.checked = Boolean(role.is_open);
+    const half = (a, b) => el('div', { class: 'two' }, a, b);
+    form.append(pairs[0], pairs[1], half(pairs[2], pairs[3]), half(pairs[4], pairs[5]), half(pairs[6], pairs[7]), half(pairs[8], pairs[9]),
+      pairs[10], pairs[11], pairs[12], pairs[13], pairs[14],
+      el('label', { class: 'check' }, open, 'Show this role on the careers page'),
+      el('div', { class: 'row' }, el('button', { type: 'submit', class: 'btn btn--dark' }, slug ? 'Save changes' : 'Add role')));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      Object.values(errs).forEach((x) => { x.textContent = ''; });
+      const body = { original: slug || '', is_open: open.checked };
+      ROLE_FIELDS.forEach(([k, , kind]) => { body[k] = kind === 'lines' ? inputs[k].value.split('\n') : inputs[k].value; });
+      try {
+        const d = await api('role', body);
+        toast(slug ? 'Role saved' : 'Role added');
+        closeDrawer();
+        await loadSummary();
+        await loadTab('jobs');
+        return d;
+      } catch (err) {
+        Object.entries(err.data?.errors || {}).forEach(([k, m]) => { if (errs[k]) errs[k].textContent = m; });
+        toast('Check the highlighted fields');
+        return null;
+      }
+    });
+
+    const actions = [form];
+    if (slug) {
+      actions.push(el('div', { class: 'danger-zone' },
+        el('span', {}, 'Remove this role from the site. Applications already received stay.'),
+        el('button', { type: 'button', class: 'btn btn--danger', onclick: () => removeRows('jobs', [slug]).catch(() => toast('Could not delete')) }, 'Delete role')));
+    }
+    $('#actions').replaceChildren(...actions);
+    $('#drawer').hidden = false;
+    inputs.title.focus();
+  }
+
   const closeDrawer = () => { $('#drawer').hidden = true; };
   $('#close').addEventListener('click', closeDrawer);
   $('#drawer').addEventListener('click', (e) => { if (e.target.id === 'drawer') closeDrawer(); });
@@ -240,6 +349,8 @@
   document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => loadTab(b.dataset.tab).catch(() => {})));
   $('#q').addEventListener('input', render);
   $('#filter').addEventListener('change', render);
+  $('#add-role').addEventListener('click', () => openRole(null).catch(() => {}));
+  $('#del-sel').addEventListener('click', () => removeRows(state.tab, [...state.selected]).catch(() => toast('Could not delete')));
   $('#refresh').addEventListener('click', async () => { await loadSummary(); await loadTab(state.tab); toast('Up to date'); });
 
   start().catch(showLogin);

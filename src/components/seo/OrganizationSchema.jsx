@@ -21,7 +21,6 @@ export default function OrganizationSchema() {
     email: contact.email,
     telephone: contact.phone,
     address: { '@type': 'PostalAddress', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
-    sameAs: [contact.instagram, contact.linkedin],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Services',

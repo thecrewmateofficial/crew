@@ -74,7 +74,7 @@ export function normaliseUrl(value) {
   }
 }
 
-/** Step 1: the four fields that make a lead. Returns { values, errors }. */
+/** The fields that make a lead (the email gets the visitor's confirmation). Returns { values, errors }. */
 export function validateQuick(input = {}) {
   const values = {
     requirement: clean(input.requirement, 60),
@@ -82,9 +82,11 @@ export function validateQuick(input = {}) {
     company: clean(input.company, 100),
     countryCode: clean(input.countryCode, 5) || '+91',
     phone: digits(input.phone).slice(0, 15),
+    email: clean(input.email, 254).toLowerCase(),
   };
   const errors = {};
   if (!REQUIREMENTS.includes(values.requirement)) errors.requirement = 'Choose what you need help with.';
+  if (!EMAIL.test(values.email)) errors.email = 'Enter your email so we can send your confirmation.';
   if (values.name.length < 2) errors.name = 'Enter your name.';
   if (values.company.length < 2) errors.company = 'Enter your business name.';
   if (!COUNTRY_CODES.includes(values.countryCode)) errors.countryCode = 'Choose a country code.';

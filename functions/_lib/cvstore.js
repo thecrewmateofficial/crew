@@ -46,3 +46,10 @@ export async function getCv(env, key) {
     return null; // table not created yet
   }
 }
+
+/** Removes a CV from R2 and from D1, wherever it is kept. */
+export async function deleteCv(env, key) {
+  if (!key) return;
+  if (env.RESUMES) await env.RESUMES.delete(key).catch(() => {});
+  await env.DB.prepare('DELETE FROM cv_chunks WHERE key = ?').bind(key).run().catch(() => {});
+}

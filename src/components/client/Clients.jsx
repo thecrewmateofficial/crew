@@ -12,15 +12,16 @@ import { useEditorial } from '../../lib/editorial';
 const caseFor = (id) => posts.find((p) => p.client === id);
 const byId = (id) => projects.find((p) => p.id === id);
 
-/** Five featured builds get a chapter each; the rest sit in the index below. */
+/** Six featured builds get a chapter each; the rest sit in the index below. */
 const FEATURED = [
   { id: 'vistatech', mobile: 'vistatech', problem: 'An unusual promise (pay half only after you are placed) that has to feel believable in seconds.' },
   { id: 'errormakesclever', mobile: 'errormakesclever', problem: 'Several bootcamps, each with its own student and goal, under one brand.' },
+  { id: 'agneljohn', mobile: null, problem: 'A founder who scaled to ₹10 crore, selling his playbook on one page to people who already teach for a living.' },
   { id: 'sarancastle', mobile: 'sarancastle', problem: 'Custom handmade products, bulk orders and class bookings in one place.' },
   { id: 'narpaviproperties', mobile: null, problem: 'Land buyers who need to trust the title before they will even call.' },
   { id: 'insightconsulting', mobile: 'insightconsulting', problem: 'A dry, technical service that stressed business owners must choose quickly.' },
 ];
-const REST = ['cutscoffeestudio', 'agneljohn', 'townscholar', 'hrlearnershub'];
+const REST = ['cutscoffeestudio', 'townscholar', 'hrlearnershub'];
 
 /* Pictures that write themselves around the page title on load. */
 const HERO_TRAIL = [
@@ -30,6 +31,7 @@ const HERO_TRAIL = [
   { src: '/shots/errormakesclever-card.webp', l: 78, t: 10, w: 13 },
   { src: '/campaigns/pookie/mobile.jpg', l: 90, t: 38, w: 5.5, r: '1 / 1', pos: 'center top' },
   { src: '/shots/narpaviproperties-card.webp', l: 80, t: 62, w: 15 },
+  { src: '/shots/agneljohn-card.webp', l: 14, t: 78, w: 11 },
 ];
 
 function Feature({ f, i }) {
@@ -101,7 +103,7 @@ function Clients() {
       <section className="esec ewfs" data-chapter="Featured" aria-label="Featured case studies">
         <div className="ewrap ewrap--narrow ecenter">
           <Label n="01">Featured</Label>
-          <p className="etitle etitle--xl" data-split>Five businesses, <em>five different problems.</em></p>
+          <p className="etitle etitle--xl" data-split>Six businesses, <em>six different problems.</em></p>
         </div>
         <div className="ewrap ewfs__list">
           {FEATURED.map((f, i) => <Feature f={f} i={i} key={f.id} />)}

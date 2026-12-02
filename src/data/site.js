@@ -13,13 +13,11 @@ export const WHATSAPP_MESSAGE =
  * in one place so they can be swapped in a single edit.
  */
 export const contact = {
-  email: 'info@webzspot.com',
-  studioEmail: 'webzspotcorp@gmail.com',
-  phone: '+91 91501 82615',
-  phoneHref: 'tel:+919150182615',
-  whatsapp: `https://wa.me/919150182615?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
-  instagram: 'https://www.instagram.com/webzspot/',
-  linkedin: 'https://www.linkedin.com/company/webzspot/',
+  email: 'team@crewmate.in',
+  phone: '+91 91501 72615',
+  phoneHref: 'tel:+919150172615',
+  whatsapp: `https://wa.me/919150172615?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
+  /* Instagram and LinkedIn links come back once Crewmate's own pages are up. */
   location: 'Chennai · Trichy, Tamil Nadu, India',
 };
 
@@ -96,7 +94,7 @@ export const policies = [
     blocks: [
       {
         title: 'Cancellation',
-        body: 'Clients may request a cancellation before the project begins. To submit a cancellation request, please send an email to info@webzspot.com or contact us through our Crewmate contact form.',
+        body: 'Clients may request a cancellation before the project begins. To submit a cancellation request, please send an email to team@crewmate.in or contact us through our Crewmate contact form.',
       },
       {
         title: 'Refunds',

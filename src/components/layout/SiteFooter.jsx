@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaWhatsapp, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { contact, policies } from '../../data/site';
 import { brand } from '../../data/brand';
+import { posts } from '../../data/blog';
 import { scrollToTop } from '../../lib/smooth';
 import BrandMark from './BrandMark';
 
@@ -21,6 +22,9 @@ const COMPANY = [
   { to: '/blog', label: 'Insights' },
   { to: '/contact', label: 'Contact' },
 ];
+
+/* Every client's case study, linked by name from every page. */
+const CLIENTS = posts.map((p) => ({ to: `/work/${p.slug}`, label: p.clientName }));
 
 export default function SiteFooter() {
   // Build-time year in the prerendered HTML; refreshed after hydration so the
@@ -41,12 +45,11 @@ export default function SiteFooter() {
             <p>{brand.positioning}. {brand.promise}</p>
             <div className="efoot__social">
               <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
-              <a href={contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"><FaInstagram /></a>
-              <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedinIn /></a>
             </div>
           </div>
           <nav aria-label="The crews"><p>( The crews )</p>{CREWS.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}</nav>
           <nav aria-label="Company"><p>( Company )</p>{COMPANY.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}</nav>
+          <nav aria-label="Clients" className="efoot__clients"><p>( Clients )</p>{CLIENTS.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}</nav>
           <div className="efoot__contact"><p>( Contact )</p><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={contact.phoneHref}>{contact.phone}</a><span>{contact.location}</span></div>
         </div>
 

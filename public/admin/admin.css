@@ -90,3 +90,21 @@ dd a { color: var(--ink); }
   dl { grid-template-columns: 1fr; }
   dt { padding-bottom: 0; border: 0; }
 }
+
+/* delete, select, role editor */
+.btn--danger { background: #FBE4E2; color: var(--red); }
+.btn--danger:hover { background: #F6D2CE; }
+.sel { width: 34px; padding-right: 0 !important; }
+.sel input { width: 16px; height: 16px; padding: 0; margin: 0; box-shadow: none; accent-color: var(--ink); cursor: pointer; }
+tr.is-selected td { background: #FBFAF6; }
+.danger-zone { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; padding: 14px; border-radius: 14px; background: #FDF3F2; font-size: .82rem; color: var(--ink-2); }
+.roleform { display: grid; gap: 12px; margin-top: 18px; }
+.roleform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.roleform label { display: grid; gap: 6px; font-size: .78rem; font-weight: 600; color: var(--ink-2); }
+.roleform label small { font-weight: 450; color: var(--ink-3); }
+.roleform input, .roleform textarea, .roleform select { width: 100%; }
+.roleform textarea { min-height: 110px; }
+.roleform .err { color: var(--red); font-size: .76rem; font-weight: 500; }
+.roleform .check { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.roleform .check input { width: auto; }
+@media (max-width: 560px) { .roleform .two { grid-template-columns: 1fr; } }

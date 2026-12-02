@@ -12,7 +12,7 @@
 
 export const studio = {
   name: 'Crewmate',
-  email: 'webzspotcorp@gmail.com',
+  email: 'team@crewmate.in',
   location: 'Tamil Nadu, India',
 };
 

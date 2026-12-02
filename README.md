@@ -62,5 +62,5 @@ Every route is listed once in `scripts/prerender.js`, which also writes
 
 - Cloudflare setup in `BACKEND.md` (D1, R2, Resend, secrets, domain).
 - Add a 1200x630 social card and set `CARD` in `src/components/seo/SocialMeta.jsx`.
-- Replace the contact email, phone and social links in `src/data/site.js` (they still point to the old Webzspot channels).
+- Contact email, phone and WhatsApp live in `src/data/site.js`. Add Instagram and LinkedIn there once Crewmate's own pages exist.
 - Add real team and office photos when available.

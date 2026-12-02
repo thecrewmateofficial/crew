@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Ico } from '../x/icons';
 import { servicePages } from '../../data/brand';
 import { PillarArt } from '../x/Visuals';
 import { Label, Display, StartButton, Faq, FinalCta, Arrow } from '../x/Blocks';
@@ -73,7 +74,7 @@ export default function ServicePage({ id }) {
         <div className="ewrap ecaps__list">
           {page.capabilities.map((c, i) => (
             <article key={c.name} className="ecap" data-rise>
-              <span className="ecap__n">( {String(i + 1).padStart(2, '0')} )</span>
+              <span className="ecap__top"><Ico name={c.name} /><span className="ecap__n">{String(i + 1).padStart(2, '0')}</span></span>
               <h3>{c.name}</h3>
               <p>{c.body}</p>
             </article>

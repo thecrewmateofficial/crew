@@ -108,13 +108,26 @@ export function BlogPost({ kind = 'case' }) {
       keywords: post.keyword,
       author: { '@type': 'Organization', name: 'Crewmate', url: ORIGIN },
       publisher: { '@type': 'Organization', name: 'Crewmate', url: ORIGIN, logo: { '@type': 'ImageObject', url: `${ORIGIN}/favicon.svg` } },
-      ...(isCase ? { about: { '@type': 'Organization', name: post.clientName, url: post.clientUrl } } : {}),
+      ...(isCase ? {
+        about: {
+          '@type': 'Organization', name: post.clientName, url: post.clientUrl, sameAs: [post.clientUrl],
+          ...(project?.founder?.name && project.founder.name !== post.clientName ? { founder: { '@type': 'Person', name: project.founder.name } } : {}),
+        },
+        mentions: project?.founder?.name && project.founder.name !== post.clientName ? [{ '@type': 'Person', name: project.founder.name, jobTitle: project.founder.role }] : undefined,
+      } : {}),
     },
+    ...(isCase ? [{
+      '@context': 'https://schema.org', '@type': 'WebSite', name: post.clientName, url: post.clientUrl,
+      creator: { '@type': 'Organization', name: 'Crewmate', url: ORIGIN },
+      ...(project?.description ? { description: project.description } : {}),
+    }] : []),
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: 'Our Work', item: `${ORIGIN}/work` },
+        isCase
+          ? { '@type': 'ListItem', position: 2, name: 'Our Work', item: `${ORIGIN}/work` }
+          : { '@type': 'ListItem', position: 2, name: 'Insights', item: `${ORIGIN}/blog` },
         { '@type': 'ListItem', position: 3, name: post.title, item: url },
       ],
     },

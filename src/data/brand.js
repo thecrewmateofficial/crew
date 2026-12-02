@@ -14,7 +14,7 @@ export const brand = {
   tagline: 'Your Business. Our Crew.',
   positioning: 'Your CTO, your CMO and your AI team, under one crew',
   promise:
-    'Instead of hiring three leaders and five vendors, you bring in one crew from India that plans, builds and runs the technology, the marketing and the automation behind your business.',
+    'Skip hiring a CTO, a marketing head and an automation team. Bring in one crew that plans, builds and runs all three, and get the output of a full in-house team from day one.',
 };
 
 export const hero = {
@@ -51,7 +51,7 @@ export const realisation = {
 /* ---------------- chapter 03 · introducing Crewmate ---------------- */
 
 export const intro = {
-  title: 'Meet the team behind your next stage of growth.',
+  title: 'Meet the crew behind your next stage of growth.',
   statement: 'Your business deserves a crew, not a list of vendors.',
   body:
     'Crewmate is an extended team that sits beside yours. We plan the technology, build the growth engine and automate the repetitive work, and we stay to run it. You get one accountable crew that understands how your business operates, not just how to build software.',
@@ -165,8 +165,8 @@ export const audiences = [
 /* ---------------- chapter 08 · proof of work ---------------- */
 
 export const proof = {
-  title: 'Real businesses. Real systems. Live right now.',
-  body: 'Every project below is a working business. Open any of them and judge the work yourself.',
+  title: 'Real brands. Real work. Live right now.',
+  body: 'No mock-ups and no concept shots. Every project below is a live business you can open and judge for yourself.',
 };
 
 /* ---------------- FAQs ---------------- */
@@ -325,4 +325,4 @@ export const logoWall = [
 ];
 
 /** Projects featured on the home page, by id from ./portfolio.js. */
-export const featuredWork = ['vistatech', 'errormakesclever', 'narpaviproperties', 'sarancastle', 'insightconsulting', 'cutscoffeestudio'];
+export const featuredWork = ['vistatech', 'errormakesclever', 'agneljohn', 'narpaviproperties', 'sarancastle', 'insightconsulting'];

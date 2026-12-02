@@ -6,7 +6,7 @@
  */
 import { handleEnquiry } from '../../server/enquiry.js';
 import { json, allowedHosts, rowsHtml } from '../_lib/util.js';
-import { sendMail, teamInbox } from '../_lib/mail.js';
+import { sendMail, teamInbox, replyAddress, visitorMailHtml } from '../_lib/mail.js';
 
 /* Sheet-style row keys (shared with the other sinks) -> D1 columns. */
 const COLUMNS = {
@@ -38,11 +38,31 @@ function d1Sink(env, ctx) {
           subject: `New lead ${row['Lead ID']}: ${row.Company} (${row['Requirement category']})`,
           html: `<h2 style="font:600 18px sans-serif">New website enquiry</h2>${rowsHtml([
             ['Lead ID', row['Lead ID']], ['Received', `${row['Date and time']} IST`], ['Name', row['Full name']],
-            ['Business', row.Company], ['Phone / WhatsApp', row.Phone], ['Looking for', row['Requirement category']],
+            ['Business', row.Company], ['Email', row.Email], ['Phone', row.Phone], ['Looking for', row['Requirement category']],
+            ['About it', row['Requirement details']],
             ['Form', vals[3]], ['Landing page', row['Landing page']], ['Referrer', row.Referrer],
             ['Campaign', [row['UTM source'], row['UTM medium'], row['UTM campaign']].filter(Boolean).join(' / ')], ['Notes', row.Notes],
           ])}`,
+          replyTo: row.Email || undefined,
         }).catch((e) => console.error('[enquiry] mail', e)));
+        if (row.Email && !String(row.Notes || '').includes('Possible spam')) {
+          const first = String(row['Full name'] || '').split(' ')[0];
+          ctx.waitUntil(sendMail(env, {
+            to: row.Email,
+            subject: `We have your request, ${first} (${row['Lead ID']})`,
+            replyTo: replyAddress(env),
+            html: visitorMailHtml({
+              heading: `Thanks, ${first}. Your request is with our crew.`,
+              intro: `We have received your enquiry for ${row.Company}. Here is a copy for your records. Your request number is ${row['Lead ID']}.`,
+              rows: [['Request', row['Lead ID']], ['Looking for', row['Requirement category']], ['Business', row.Company], ['Phone', row.Phone], ['About it', row['Requirement details']]],
+              next: [
+                'A crew lead reads your request and looks at your business online.',
+                'We call you within one working day to understand what you need.',
+                'You get a written plan: what to build, what to run, the timeline and the cost.',
+              ],
+            }),
+          }).catch((e) => console.error('[enquiry] confirmation mail', e)));
+        }
         return { ok: true, leadId: row['Lead ID'] };
       }
 

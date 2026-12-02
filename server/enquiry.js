@@ -9,7 +9,7 @@
  *
  * A "sink" is `{ save({ mode, key, row }) -> Promise<{ ok, leadId, duplicate? }> }`.
  */
-import { validateQuick, validateDetails, clean } from '../src/lib/lead.js';
+import { validateQuick, validateDetails, clean, cleanText } from '../src/lib/lead.js';
 
 const MAX_BODY = 12_000;
 const KEY = /^[A-Za-z0-9-]{16,64}$/;
@@ -87,13 +87,13 @@ export async function handleEnquiry({ rawBody, origin, sink, now = new Date(), a
       'Lead ID': makeLeadId(now),
       'Date and time': istStamp(now),
       'Full name': values.name,
-      Email: '',
+      Email: values.email,
       Phone: `${values.countryCode} ${values.phone}`,
       Company: values.company,
       'Website URL': '',
       Industry: '',
       'Requirement category': values.requirement,
-      'Requirement details': '',
+      'Requirement details': cleanText(body.fields?.details, 1500),
       Budget: '',
       Timeline: '',
       'Landing page': clean(a.landingPage, 300),

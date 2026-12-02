@@ -52,7 +52,7 @@ export default function ChapterPill() {
         )}
         {pathname !== '/contact' && (
           <Link to="/contact" className="epill__cta" data-cursor="hover" onClick={leadClick(openLead, { source: 'Floating pill' })}>
-            Start a project
+            Free growth plan
           </Link>
         )}
         <a className="epill__wa" href={contact.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with Crewmate on WhatsApp" data-cursor="hover">
