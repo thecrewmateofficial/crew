@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+.dev.vars
+.dev.vars*
+.env*
+.wrangler
+.claude
+netlify
+netlify.toml
