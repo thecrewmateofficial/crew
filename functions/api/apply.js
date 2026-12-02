@@ -10,6 +10,7 @@ import { makeId, istStamp, isAllowedOrigin } from '../../server/enquiry.js';
 import { jobs as builtInJobs } from '../../src/data/careers.js';
 import { json, allowedHosts, rowsHtml, escapeHtml, toBase64 } from '../_lib/util.js';
 import { sendMail, teamInbox } from '../_lib/mail.js';
+import { putCv } from '../_lib/cvstore.js';
 
 async function openRoles(env) {
   try {
@@ -23,7 +24,7 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   if (!isAllowedOrigin(request.headers.get('origin') || '', allowedHosts(env))) return json({ ok: false, code: 'origin' }, 403);
   if (Number(request.headers.get('content-length') || 0) > RESUME_MAX_BYTES + 200_000) return json({ ok: false, code: 'too_large' }, 413);
-  if (!env.DB || !env.RESUMES) return json({ ok: false, code: 'not_configured' }, 503);
+  if (!env.DB) return json({ ok: false, code: 'not_configured' }, 503);
 
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, code: 'bad_form' }, 400); }
@@ -46,7 +47,7 @@ export async function onRequestPost(context) {
   const bytes = await resume.arrayBuffer();
 
   try {
-    await env.RESUMES.put(key, bytes, { httpMetadata: { contentType: resume.type }, customMetadata: { applicationId: id, role: values.role } });
+    await putCv(env, key, bytes, resume.type, { applicationId: id, role: values.role });
     await env.DB.prepare(`INSERT INTO applications
       (id, created_at, role, name, email, phone, city, degree, year_passed, experience, notice, current_salary, expected_salary, portfolio, note, resume_key, resume_name, resume_type, resume_size)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -69,7 +70,7 @@ export async function onRequestPost(context) {
         ['Application', id], ['Name', values.name], ['Email', values.email], ['Phone', values.phone], ['City', values.city],
         ['Qualification', `${values.degree} (${values.yearPassed})`], ['Experience', values.experience], ['Notice period', values.notice],
         ['Current salary', values.currentSalary], ['Expected salary', values.expectedSalary], ['Portfolio', values.portfolio], ['Note', values.note],
-      ])}<p style="font:13px sans-serif;color:#6b675f">CV attached. Also stored in R2 at ${escapeHtml(key)}.</p>`,
+      ])}<p style="font:13px sans-serif;color:#6b675f">CV attached. Also stored as ${escapeHtml(key)}; download it from the admin dashboard.</p>`,
       attachments: [{ filename: safeName, content: toBase64(bytes) }],
     }),
     sendMail(env, {

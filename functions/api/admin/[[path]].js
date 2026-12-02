@@ -19,6 +19,7 @@
  */
 import { json, safeEqual } from '../../_lib/util.js';
 import { verifyPassword, makeSession, readSession, sessionCookie, tooManyFails, recordLogin } from '../../_lib/auth.js';
+import { getCv } from '../../_lib/cvstore.js';
 
 const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Proposal sent', 'Won', 'Lost'];
 const APPLICATION_STATUSES = ['New', 'Shortlisted', 'Interview', 'Hired', 'Rejected'];
@@ -106,10 +107,10 @@ export async function onRequest({ request, env, params }) {
 
   if (method === 'GET' && path === 'resume') {
     const row = await env.DB.prepare('SELECT resume_key, resume_name, resume_type FROM applications WHERE id = ?').bind(url.searchParams.get('id') || '').first();
-    if (!row || !env.RESUMES) return json({ ok: false, code: 'not_found' }, 404);
-    const obj = await env.RESUMES.get(row.resume_key);
-    if (!obj) return json({ ok: false, code: 'not_found' }, 404);
-    return new Response(obj.body, {
+    if (!row) return json({ ok: false, code: 'not_found' }, 404);
+    const body = await getCv(env, row.resume_key);
+    if (!body) return json({ ok: false, code: 'not_found' }, 404);
+    return new Response(body, {
       headers: { 'Content-Type': row.resume_type, 'Content-Disposition': `attachment; filename="${row.resume_name}"`, 'Cache-Control': 'no-store' },
     });
   }

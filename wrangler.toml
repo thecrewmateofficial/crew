@@ -28,8 +28,11 @@ MAIL_FROM = "Crewmate <onboarding@resend.dev>"
 [[d1_databases]]
 binding = "DB"
 database_name = "crewmate"
-database_id = "c093574d-6d6c-4d1d-a7cb-b04c24869ceb"
+database_id = "f7437608-c559-4f29-bf8e-92badeb01ab0"
 
-[[r2_buckets]]
-binding = "RESUMES"
-bucket_name = "crewmate-resumes"
+# CV storage. Until R2 is switched on for the account (Cloudflare dashboard >
+# R2), CVs are kept in D1 instead (functions/_lib/cvstore.js). Once it is on:
+# `npx wrangler r2 bucket create crewmate-resumes`, then uncomment and deploy.
+# [[r2_buckets]]
+# binding = "RESUMES"
+# bucket_name = "crewmate-resumes"

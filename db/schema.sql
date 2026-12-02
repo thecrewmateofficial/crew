@@ -86,3 +86,11 @@ CREATE TABLE IF NOT EXISTS admin_logins (
   at  INTEGER NOT NULL,                       -- unix seconds
   ok  INTEGER NOT NULL
 );
+
+-- CVs, when the R2 bucket is not bound: base64 chunks per file.
+CREATE TABLE IF NOT EXISTS cv_chunks (
+  key   TEXT NOT NULL,
+  seq   INTEGER NOT NULL,
+  data  TEXT NOT NULL,
+  PRIMARY KEY (key, seq)
+);
