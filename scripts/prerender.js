@@ -11,7 +11,7 @@
  * still boots the full app on top; see main.jsx for why it replaces this
  * markup rather than hydrating it.
  */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,7 +22,7 @@ import { posts, guides } from '../src/data/blog.js';
 import { SITE_URL } from '../src/data/site.js';
 import { jobs } from '../src/data/careers.js';
 const ROUTES = [
-  '/', '/technology', '/growth', '/ai-automation', '/work', '/about', '/contact', '/terms',
+  '/', '/technology', '/growth', '/ai-automation', '/work', '/products', '/about', '/contact', '/terms',
   '/careers', '/blog', '/campaigns/pookie-couple',
   ...posts.map((p) => `/work/${p.slug}`),
   ...guides.map((p) => `/blog/${p.slug}`),
@@ -36,8 +36,56 @@ const ROUTES = [
  */
 const NOT_FOUND = '/page-not-found';
 
-const template = readFileSync(resolve(root, 'dist/index.html'), 'utf-8');
-const { render } = await import(resolve(root, 'dist-ssr/entry-server.js'));
+const rawTemplate = readFileSync(resolve(root, 'dist/index.html'), 'utf-8');
+
+/*
+ * The main stylesheet loads without blocking the first paint: the brand loader
+ * (inline CSS in index.html) paints at once while it downloads, and main.jsx
+ * waits for it before hydrating, so nothing is ever shown unstyled.
+ */
+const cssTag = rawTemplate.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/);
+if (!cssTag) throw new Error('Main stylesheet tag not found in dist/index.html');
+const template = rawTemplate.replace(cssTag[0],
+  `<link rel="preload" as="style" href="${cssTag[1]}" data-css onload="this.onload=null;this.rel='stylesheet';window.__cssOk=1;dispatchEvent(new Event('cm:css'))" />\n` +
+  `  <noscript><link rel="stylesheet" href="${cssTag[1]}" /></noscript>`);
+
+/*
+ * Each page is its own chunk (src/lib/lazyPage.js). Preloading the chunks the
+ * current page needs lets them download alongside the main bundle instead of
+ * after it.
+ */
+const manifest = JSON.parse(readFileSync(resolve(root, 'dist/.vite/manifest.json'), 'utf-8'));
+const PAGE_SRC = [
+  [/^\/$/, 'src/components/x/Home.jsx'],
+  [/^\/(technology|growth|ai-automation)$/, 'src/components/pages/ServicePage.jsx'],
+  [/^\/work$/, 'src/components/client/Clients.jsx'],
+  [/^\/products$/, 'src/components/pages/Products.jsx'],
+  [/^\/(work|blog)\/.+/, 'src/components/blog/Blog.jsx'],
+  [/^\/campaigns\/pookie-couple$/, 'src/components/pages/Pookie.jsx'],
+  [/^\/careers/, 'src/components/pages/Careers.jsx'],
+  [/^\/blog$/, 'src/components/pages/Insights.jsx'],
+  [/^\/about$/, 'src/components/pages/About.jsx'],
+  [/^\/contact$/, 'src/components/contact/Contact.jsx'],
+  [/^\/terms$/, 'src/components/footAlt/Terms.jsx'],
+];
+const entryFile = manifest['index.html']?.file;
+const chunksFor = (route) => {
+  const src = PAGE_SRC.find(([re]) => re.test(route))?.[1];
+  if (!src) return [];
+  if (!manifest[src]) throw new Error(`${route}: ${src} is not a chunk in the build manifest`);
+  const seen = new Set();
+  const walk = (key) => {
+    const c = manifest[key];
+    if (!c || seen.has(c.file) || c.file === entryFile) return;
+    seen.add(c.file);
+    (c.imports || []).forEach(walk);
+  };
+  walk(src);
+  return [...seen];
+};
+const { render, preloadAll } = await import(resolve(root, 'dist-ssr/entry-server.js'));
+// Pages are split into chunks: load them all so each renders synchronously.
+await preloadAll();
 
 /**
  * Where each route's document goes: "/" is dist/index.html, "/x" is dist/x.html.
@@ -72,8 +120,10 @@ for (const route of [...ROUTES, NOT_FOUND]) {
     ? template.replace(/<title>.*?<\/title>/s, '')
     : template;
 
+  const preloads = chunksFor(route).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`).join('\n    ');
+
   const page = body
-    .replace('</head>', `  ${head}\n  </head>`)
+    .replace('</head>', `  ${[preloads, head].filter(Boolean).join('\n    ')}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${html}</div>`);
 
   if (!page.includes('id="root"><')) {
@@ -88,6 +138,9 @@ for (const route of [...ROUTES, NOT_FOUND]) {
   const kb = (Buffer.byteLength(page) / 1024).toFixed(1);
   console.log(`  ${route.padEnd(10)} -> ${out.replace(root + '/', '').padEnd(26)} ${kb} kB`);
 }
+
+// The manifest was only needed here; it should not be served.
+rmSync(resolve(root, 'dist/.vite'), { recursive: true, force: true });
 
 console.log(`\nPrerendered ${written} routes.`);
 

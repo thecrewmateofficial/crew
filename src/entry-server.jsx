@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider } from 'react-helmet-async';
 import AppRoutes from './AppRoutes';
+export { preloadAll } from './lib/lazyPage';
 
 /**
  * Render one route to HTML at build time (see scripts/prerender.js).

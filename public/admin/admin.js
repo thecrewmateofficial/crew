@@ -274,7 +274,7 @@
   /* ---------- roles: add and edit ---------- */
   const ROLE_FIELDS = [
     ['title', 'Role title', 'input'], ['slug', 'Web address', 'input', 'crewmate.in/careers/…  Leave empty to make one from the title.'],
-    ['team', 'Crew', 'input', 'Technology, Growth, Intelligence…'], ['location', 'Location', 'input', 'Chennai, Trichy'],
+    ['team', 'Crew', 'input', 'Technology, Growth, Intelligence…'], ['location', 'Location', 'input', 'Chennai'],
     ['job_type', 'Type', 'input', 'Full Time, Internship…'], ['experience', 'Experience', 'input', '0 to 2 years'],
     ['degree', 'Qualification', 'input'], ['openings', 'Openings', 'number'],
     ['hours', 'Hours', 'input', '10:30 AM to 6:30 PM'], ['days', 'Work week', 'input', '5 Days'],

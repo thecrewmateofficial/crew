@@ -1,5 +1,21 @@
+# Search engines and AI assistants are welcome on every public page.
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /api/
+
+# AI search and assistant crawlers, named so the intent is explicit.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /api/
 
 Sitemap: https://crewmate.in/sitemap.xml

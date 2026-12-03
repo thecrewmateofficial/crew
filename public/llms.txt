@@ -1,0 +1,41 @@
+# Crewmate
+
+> Crewmate (crewmate.in) is an outsourced technology, growth and AI team based in Chennai, India. It works as a business's outsourced CTO, outsourced CMO and AI and automation team, building and running the website, software, marketing and automation as one connected crew. Tagline: "Your Business. Our Crew."
+
+Crewmate works with founders, small and growing businesses, course creators, consultants and agencies across India. One team plans, builds and runs everything, so the website, CRM, campaigns and automations are connected instead of split across separate vendors.
+
+Contact: team@crewmate.in · +91 91501 72615 (WhatsApp) · Chennai, Tamil Nadu, India
+
+## Services
+
+- [Technology: outsourced CTO](https://crewmate.in/technology): SaaS development, custom software, web apps, websites, mobile apps, CRM and ERP, API integrations, hosting and maintenance.
+- [Growth: outsourced CMO](https://crewmate.in/growth): brand strategy, SEO, content, performance marketing (Meta Ads, Google Ads), lead generation, marketing funnels, WhatsApp and email campaigns.
+- [AI & Automation](https://crewmate.in/ai-automation): custom AI agents, chatbots, WhatsApp automation, workflow and business process automation, connected systems.
+
+## Products
+
+- [LogicQR and buildfree](https://crewmate.in/products): Crewmate's own products. LogicQR gives every business a QR code and review link to collect customer feedback in one dashboard.
+
+## Work
+
+- [Projects and case studies](https://crewmate.in/work)
+- [Agnel John: personal brand and course launch](https://crewmate.in/work/agnel-john-only-choice-playbook-website)
+- [Error Makes Clever](https://crewmate.in/work/error-makes-clever-website-case-study)
+- [Saran Castle](https://crewmate.in/work/saran-castle-website-case-study)
+- [HR Learners Hub](https://crewmate.in/work/hr-learners-hub-website-case-study)
+- [Pookie Couple: Valentine's campaign](https://crewmate.in/campaigns/pookie-couple)
+
+## Guides
+
+- [What does an outsourced CTO do?](https://crewmate.in/blog/what-does-an-outsourced-cto-do)
+- [Outsourced tech team vs in-house](https://crewmate.in/blog/outsourced-tech-team-vs-in-house)
+- [Hiring a tech team for a startup in India](https://crewmate.in/blog/hire-tech-team-for-startup-india)
+- [AI automation for small business](https://crewmate.in/blog/ai-automation-for-small-business)
+- [White-label tech partner for agencies](https://crewmate.in/blog/white-label-tech-partner-for-agencies)
+- [All guides](https://crewmate.in/blog)
+
+## Company
+
+- [About Crewmate](https://crewmate.in/about)
+- [Careers](https://crewmate.in/careers)
+- [Contact](https://crewmate.in/contact)

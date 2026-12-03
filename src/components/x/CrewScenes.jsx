@@ -1,32 +1,35 @@
 import LoopVideo from '../home/LoopVideo';
+import { Window, DashMock, NotifStack } from './Mocks';
 import {
-  SiReact, SiNextdotjs, SiNodedotjs, SiShopify, SiWordpress, SiTailwindcss,
+  SiReact, SiNextdotjs, SiNodedotjs, SiShopify, SiWordpress, SiFigma,
   SiMeta, SiGoogleads, SiInstagram, SiWhatsapp, SiGmail, SiGooglesheets, SiGoogleforms,
+  SiOpenai, SiGithub, SiVercel, SiRazorpay,
 } from 'react-icons/si';
 import {
-  PiRobotDuotone, PiAddressBookDuotone, PiCheckCircleFill, PiCheckBold,
-  PiBrowserDuotone, PiMegaphoneDuotone, PiChartLineUpDuotone, PiCurrencyInrDuotone, PiFlowArrowDuotone,
-  PiMagnifyingGlassDuotone, PiCodeDuotone, PiLightningFill, PiStorefrontDuotone, PiSparkleFill,
-  PiEnvelopeSimpleDuotone, PiClockDuotone, PiBellRingingDuotone,
+  PiCodeDuotone, PiMegaphoneDuotone, PiFlowArrowDuotone,
+  PiHeart, PiChatCircle, PiPaperPlaneTilt, PiBookmarkSimple, PiCaretRightBold, PiCaretLeftBold,
+  PiDotsThreeVerticalBold, PiChecksBold, PiStar, PiGitMergeBold, PiPhoneFill, PiVideoCameraFill,
+  PiMagnifyingGlass, PiList,
 } from 'react-icons/pi';
 
 /*
  * The visuals for the "Three crews" story. Each scene is built from real
  * material (screen recordings of client sites, the Pookie Couple campaign)
- * plus interface pieces that show what the crew sets up. Logos are the tools
- * and channels the crew works with; they are not client claims, and no scene
+ * placed in the real interfaces the crew works in: a code editor's terminal,
+ * Instagram, WhatsApp, Gmail, a workflow canvas. Logos are the tools and
+ * channels the crew works with; they are not client claims, and no scene
  * shows invented numbers.
  */
 
-/** A small floating logo chip. */
-function Chip({ icon: Icon, label, color, style }) {
-  return (
-    <span className="cs-chip" style={{ ...style, '--c': color }}>
-      <Icon aria-hidden="true" />
-      <em>{label}</em>
-    </span>
-  );
-}
+/* App-icon tiles, coloured the way each app colours its own icon. */
+const DOCK = [
+  { icon: SiFigma, bg: '#1E1E1E', fg: '#F24E1E', t: 'Figma' },
+  { icon: SiReact, bg: '#20232A', fg: '#61DAFB', t: 'React' },
+  { icon: SiNextdotjs, bg: '#000', fg: '#fff', t: 'Next.js' },
+  { icon: SiNodedotjs, bg: '#303030', fg: '#5FA04E', t: 'Node.js' },
+  { icon: SiShopify, bg: '#95BF47', fg: '#fff', t: 'Shopify' },
+  { icon: SiWordpress, bg: '#21759B', fg: '#fff', t: 'WordPress' },
+];
 
 /* ---------- 01 Technology: your CTO ---------- */
 function TechScene() {
@@ -38,80 +41,79 @@ function TechScene() {
       </div>
       <div className="cs-phone cs-tech__phone"><LoopVideo name="sarancastle" kind="m" /></div>
       <div className="cs-term cs-tech__term">
-        <p className="cs-term__head"><span>deploy</span></p>
-        <p><b>$</b> git push origin main</p>
-        <p className="cs-term__ok"><PiCheckCircleFill /> Tests passed</p>
-        <p className="cs-term__ok"><PiCheckCircleFill /> Build ready</p>
-        <p className="cs-term__ok"><PiCheckCircleFill /> Live on production</p>
-        <p className="cs-term__cursor"><b>$</b> <span /></p>
+        <p className="cs-term__head"><i /><i /><i /><span>zsh — deploy</span></p>
+        <p><b>~/site</b> git push origin main</p>
+        <p className="cs-term__ln"><SiVercel className="cs-term__v" /> Building…</p>
+        <p className="cs-term__ln"><span className="cs-term__ok">✓</span> Compiled successfully</p>
+        <p className="cs-term__ln"><span className="cs-term__ok">✓</span> Generated static pages</p>
+        <p className="cs-term__ln"><span className="cs-term__dim">Production:</span> analyst.vistatech.org</p>
+        <p className="cs-term__cursor"><b>~/site</b> <span /></p>
       </div>
-      <Chip icon={SiReact} label="React" color="#61DAFB" style={{ left: '62%', top: '-5%' }} />
-      <Chip icon={SiNextdotjs} label="Next.js" color="#FFFFFF" style={{ left: '84%', top: '10%' }} />
-      <Chip icon={SiNodedotjs} label="Node.js" color="#5FA04E" style={{ left: '-4%', top: '6%' }} />
-      <Chip icon={SiShopify} label="Shopify" color="#95BF47" style={{ left: '43%', top: '90%' }} />
-      <Chip icon={SiWordpress} label="WordPress" color="#21759B" style={{ left: '82%', top: '94%' }} />
-      <Chip icon={SiTailwindcss} label="Tailwind" color="#38BDF8" style={{ left: '-6%', top: '46%' }} />
+      <div className="cs-dock">
+        {DOCK.map((d) => (
+          <span key={d.t} className="cs-dock__app" style={{ '--bg': d.bg, '--fg': d.fg }} title={d.t}><d.icon /></span>
+        ))}
+      </div>
     </div>
   );
 }
 
-/* ---------- 02 Growth: your CMO, the funnel it sets up ---------- */
-const FUNNEL = [
-  { icons: [SiMeta, SiGoogleads], c: '#4F8BFF', t: 'Ads', s: 'Reels, Meta and Google search' },
-  { icons: [PiBrowserDuotone], c: '#8B7CFF', t: 'Landing page', s: 'One offer, one form' },
-  { icons: [SiWhatsapp], c: '#25D366', t: 'WhatsApp campaign', s: 'Broadcast and follow-ups' },
-  { icons: [SiGmail], c: '#EA4335', t: 'Email campaign', s: 'Nurture sequence' },
-  { icons: [PiCurrencyInrDuotone], c: '#E3EA3C', t: 'Sale', s: 'Booked, paid, tracked' },
+/* ---------- 02 Growth: your CMO, one campaign across the channels ---------- */
+/* The Valentine's campaign for Error Makes Clever, as a follower would see it. */
+const INBOX = [
+  { t: 'Your ₹14 workshop seat is confirmed', s: 'See you on the fourteenth. Here is your joining link…', when: '9:30 AM', unread: true },
+  { t: 'Your love quiz is ready to share', s: 'Send it to your person and see how well they know you…', when: 'Feb 12' },
+  { t: 'Welcome to Error Makes Clever', s: 'Thanks for taking the Pookie Love Quiz…', when: 'Feb 10' },
 ];
-
-const SEQUENCE = [
-  { day: 'Day 0', t: 'Welcome and the offer', state: 'Sent' },
-  { day: 'Day 2', t: 'A gentle reminder', state: 'Scheduled' },
-  { day: 'Day 5', t: 'Last call', state: 'Scheduled' },
-];
+const EMC_LOGO = '/logos/errormakesclever.webp';
 
 function GrowthScene() {
   return (
     <div className="cs cs--growth" aria-hidden="true">
-      <div className="cs-card cs-funnel">
-        <p className="cs-card__head"><PiMegaphoneDuotone /><b>Funnel setup</b><em>Live</em></p>
-        <ol className="cs-funnel__list">
-          {FUNNEL.map((f, i) => (
-            <li key={f.t} style={{ '--i': i, '--c': f.c, '--w': `${100 - i * 9}%` }}>
-              <span className="cs-funnel__bar">
-                <span className="cs-funnel__ico">{f.icons.map((I, k) => <I key={k} />)}</span>
-                <span className="cs-funnel__txt"><b>{f.t}</b><small>{f.s}</small></span>
-              </span>
-            </li>
-          ))}
-        </ol>
+      {/* Instagram: the sponsored post that starts it */}
+      <div className="cs-card cs-ig">
+        <p className="cs-ig__head">
+          <span className="cs-ig__av"><img src={EMC_LOGO} alt="" loading="lazy" decoding="async" /></span>
+          <span className="cs-ig__who"><b>Error Makes Clever</b><small>Sponsored</small></span>
+          <PiDotsThreeVerticalBold className="cs-ig__more" />
+        </p>
+        <img className="cs-ig__img" src="/campaigns/pookie/love-message.png" alt="" loading="lazy" decoding="async" />
+        <p className="cs-ig__cta"><span>Book now</span><PiCaretRightBold /></p>
+        <p className="cs-ig__acts"><PiHeart /><PiChatCircle /><PiPaperPlaneTilt /><PiBookmarkSimple className="cs-ig__save" /></p>
       </div>
 
+      {/* WhatsApp: the broadcast and the reply */}
       <div className="cs-card cs-wa">
-        <p className="cs-card__head"><SiWhatsapp style={{ color: '#25D366' }} /><b>WhatsApp campaign</b><em>Sending</em></p>
-        <div className="cs-wa__msg">
-          <img src="/campaigns/pookie/love-message.png" alt="" loading="lazy" decoding="async" />
-          <p>Valentine’s workshop is open. Book your seat for two 💌</p>
-          <span className="cs-wa__btn">Book now</span>
-          <span className="cs-wa__ticks"><PiCheckBold /><PiCheckBold /></span>
+        <p className="cs-wa__head">
+          <PiCaretLeftBold />
+          <span className="cs-wa__av"><img src={EMC_LOGO} alt="" loading="lazy" decoding="async" /></span>
+          <span className="cs-wa__who"><b>Error Makes Clever</b><small>Business account</small></span>
+          <PiVideoCameraFill /><PiPhoneFill />
+        </p>
+        <div className="cs-wa__chat">
+          <div className="cs-wa__msg">
+            <span className="cs-wa__link"><img src="/campaigns/pookie/mobile.jpg" alt="" loading="lazy" decoding="async" /><b>Pookie Love Quiz</b><small>Make a love quiz for your person</small></span>
+            <p>Valentine’s workshop for ₹14, today only 💌<time>10:42</time></p>
+            <span className="cs-wa__btn">Book my seat</span>
+          </div>
+          <p className="cs-wa__me">Booked! Sending the quiz to my partner 😄<time>10:44<PiChecksBold /></time></p>
         </div>
       </div>
 
+      {/* Gmail: the sequence as the customer sees it */}
       <div className="cs-card cs-mail">
-        <p className="cs-card__head"><SiGmail style={{ color: '#EA4335' }} /><b>Email sequence</b><em>Active</em></p>
+        <p className="cs-mail__head"><PiList /><SiGmail className="cs-mail__logo" /><b>Gmail</b><span className="cs-mail__search"><PiMagnifyingGlass />Search mail</span></p>
         <ul className="cs-mail__list">
-          {SEQUENCE.map((m, i) => (
-            <li key={m.day} style={{ '--i': i }} className={m.state === 'Sent' ? 'is-sent' : ''}>
-              <span className="cs-mail__day">{m.day}</span>
-              <span className="cs-mail__t">{m.t}</span>
-              <span className="cs-mail__state">{m.state === 'Sent' ? <PiCheckCircleFill /> : <PiClockDuotone />}{m.state}</span>
+          {INBOX.map((m, i) => (
+            <li key={m.t} style={{ '--i': i }} className={m.unread ? 'is-unread' : ''}>
+              <PiStar className="cs-mail__star" />
+              <span className="cs-mail__from">Error Makes Clever</span>
+              <span className="cs-mail__t"><b>{m.t}</b> – {m.s}</span>
+              <span className="cs-mail__when">{m.when}</span>
             </li>
           ))}
         </ul>
       </div>
-
-      <Chip icon={SiInstagram} label="Instagram" color="#E1306C" style={{ left: '30%', top: '-6%' }} />
-      <Chip icon={SiGoogleads} label="Google Ads" color="#FBBC04" style={{ left: '-5%', top: '92%' }} />
     </div>
   );
 }
@@ -119,10 +121,10 @@ function GrowthScene() {
 /* ---------- 03 Intelligence: your AI & automation team ---------- */
 const NODES = [
   { id: 'trigger', icon: SiGoogleforms, c: '#7248B9', k: 'Trigger', t: 'New enquiry', s: 'Website or ad form', x: 0, y: 8 },
-  { id: 'ai', icon: PiSparkleFill, c: '#B8C21C', k: 'AI step', t: 'Qualify and tag', s: 'Reads the enquiry', x: 35, y: 40 },
+  { id: 'ai', icon: SiOpenai, c: '#111', k: 'AI step', t: 'Qualify and tag', s: 'Reads the enquiry', x: 35, y: 40 },
   { id: 'wa', icon: SiWhatsapp, c: '#25D366', k: 'Hot lead', t: 'WhatsApp the lead', s: 'And alert sales', x: 70, y: 4 },
-  { id: 'mail', icon: PiEnvelopeSimpleDuotone, c: '#EA4335', k: 'Not ready', t: 'Email nurture', s: 'Sequence starts', x: 70, y: 40 },
-  { id: 'crm', icon: PiAddressBookDuotone, c: '#3B82F6', k: 'Always', t: 'Update CRM', s: 'And the sheet', x: 70, y: 76 },
+  { id: 'mail', icon: SiGmail, c: '#EA4335', k: 'Not ready', t: 'Email nurture', s: 'Sequence starts', x: 70, y: 40 },
+  { id: 'crm', icon: SiGooglesheets, c: '#0F9D58', k: 'Always', t: 'Log the lead', s: 'CRM and the sheet', x: 70, y: 76 },
 ];
 const NODE_H = 20;
 const NODE_W = 30;
@@ -139,11 +141,10 @@ function linkPath(a, b) {
   return `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
 }
 
-const RUN = [
-  { icon: PiLightningFill, t: 'Enquiry received' },
-  { icon: PiSparkleFill, t: 'Tagged: hot lead' },
-  { icon: PiBellRingingDuotone, t: 'Sales alerted on WhatsApp' },
-  { icon: SiGooglesheets, t: 'CRM and sheet updated' },
+/* What lands on the sales team's phone when the flow runs (sample data). */
+const AI_NOTIFS = [
+  { icon: SiWhatsapp, c: '#25D366', app: 'WhatsApp Business', ago: 'now', title: 'Hot lead: Kavya R.', text: 'Wants the March batch · call today' },
+  { icon: SiGooglesheets, c: '#0F9D58', app: 'Sheets', ago: '1m', title: 'Leads · row added', text: 'Kavya R. · Course enquiry · Hot' },
 ];
 
 function IntelScene() {
@@ -164,69 +165,50 @@ function IntelScene() {
             <div key={n.id} className="cs-node" style={{ left: `${n.x}%`, top: `${n.y}%`, width: `${NODE_W}%`, height: `${NODE_H}%`, '--c': n.c, '--i': i }}>
               <span className="cs-node__ico"><n.icon /></span>
               <span className="cs-node__txt"><em>{n.k}</em><b>{n.t}</b><small>{n.s}</small></span>
-              <span className="cs-node__ok"><PiCheckBold /></span>
             </div>
           ))}
         </div>
-        <div className="cs-run">
-          <p className="cs-run__head"><PiFlowArrowDuotone /><b>Last run</b><em>Done</em></p>
-          {RUN.map((r, i) => (
-            <p className="cs-run__ln" key={r.t} style={{ '--i': i }}><r.icon />{r.t}</p>
-          ))}
-        </div>
+        <NotifStack items={AI_NOTIFS} className="cs-ai__phone" />
       </div>
-      <Chip icon={SiGooglesheets} label="Sheets" color="#34A853" style={{ left: '86%', top: '-7%' }} />
-      <Chip icon={PiRobotDuotone} label="AI agents" color="#E3EA3C" style={{ left: '38%', top: '-7%' }} />
     </div>
   );
 }
 
 /* ---------- One mission: every system around your business ---------- */
-const SYSTEMS = [
-  { icon: PiBrowserDuotone, label: 'Website' },
-  { icon: PiAddressBookDuotone, label: 'CRM' },
-  { icon: PiMegaphoneDuotone, label: 'Marketing' },
-  { icon: PiMagnifyingGlassDuotone, label: 'SEO' },
-  { icon: PiRobotDuotone, label: 'AI agents' },
-  { icon: PiFlowArrowDuotone, label: 'Automation' },
-  { icon: PiCurrencyInrDuotone, label: 'Payments' },
-  { icon: PiChartLineUpDuotone, label: 'Analytics' },
-];
-const CREWS3 = [
-  { icon: PiCodeDuotone, label: 'CTO', c: '#7EB6FF', a: -90 },
-  { icon: PiMegaphoneDuotone, label: 'CMO', c: '#FF8FB3', a: 30 },
-  { icon: PiFlowArrowDuotone, label: 'AI team', c: '#E3EA3C', a: 150 },
+/*
+ * 04 One crew: the business as one working dashboard, with each crew's
+ * piece of it running around the edge. Sample data, labelled as such.
+ */
+const MISSION_NOTIFS = [
+  { icon: SiWhatsapp, c: '#25D366', app: 'WhatsApp Business', ago: 'now', title: 'Follow-up sent', text: 'Kavya R. · March batch details' },
+  { icon: SiRazorpay, c: '#3395FF', app: 'Razorpay', ago: '3m', title: 'Payment received', text: 'UPI · receipt sent' },
 ];
 
 function MissionScene() {
-  const pt = (a, r) => [50 + r * Math.cos((a * Math.PI) / 180), 50 + r * Math.sin((a * Math.PI) / 180)];
   return (
-    <div className="cs cs--mission" role="img" aria-label="Your business at the centre, with the CTO, CMO and AI crews around it, connected to website, CRM, marketing, SEO, AI agents, automation, payments and analytics">
-      <svg className="cs-mission__lines" viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="44" className="cs-mission__orbit" />
-        <circle cx="50" cy="50" r="22" className="cs-mission__orbit" />
-        {SYSTEMS.map((s, i) => {
-          const [x, y] = pt(-90 + i * 45, 44);
-          return <line key={s.label} x1="50" y1="50" x2={x} y2={y} pathLength="1" style={{ '--i': i }} />;
-        })}
-      </svg>
-      <span className="cs-mission__core" aria-hidden="true"><PiStorefrontDuotone /><b>Your business</b></span>
-      {CREWS3.map((c, i) => {
-        const [x, y] = pt(c.a, 22);
-        return (
-          <span key={c.label} className="cs-mission__crew" style={{ left: `${x}%`, top: `${y}%`, '--c': c.c, '--i': i }} aria-hidden="true">
-            <c.icon /><b>{c.label}</b>
-          </span>
-        );
-      })}
-      {SYSTEMS.map((s, i) => {
-        const [x, y] = pt(-90 + i * 45, 44);
-        return (
-          <span key={s.label} className="cs-mission__sys" style={{ left: `${x}%`, top: `${y}%`, '--i': i }} aria-hidden="true">
-            <span><s.icon /></span><em>{s.label}</em>
-          </span>
-        );
-      })}
+    <div className="cs cs--mission xmis" role="img" aria-label="Your business as one dashboard: the website deployed by the CTO crew, a campaign run by the CMO crew and a lead follow-up automated by the AI team">
+      <div className="xmis__main"><Window url="app.yourbusiness.com/overview"><DashMock compact /></Window></div>
+      <div className="xmis__card xmis__card--cto" style={{ '--c': '#7EB6FF' }}>
+        <span className="xmis__tag"><PiCodeDuotone />CTO</span>
+        <p className="xmis__gh"><SiGithub /><span><b>Checkout and booking</b><small>main ← feature/booking</small></span></p>
+        <p className="xmis__merged"><PiGitMergeBold />Merged</p>
+        <p className="xmis__vc"><SiVercel />Deployed to production</p>
+      </div>
+      <div className="xmis__card xmis__card--cmo" style={{ '--c': '#FF8FB3' }}>
+        <span className="xmis__tag"><PiMegaphoneDuotone />CMO</span>
+        <p><b>Launch campaign</b></p>
+        <span className="xmis__ch">
+          <i style={{ '--b': '#E1306C' }}><SiInstagram /></i>
+          <i style={{ '--b': '#0866FF' }}><SiMeta /></i>
+          <i style={{ '--b': '#4285F4' }}><SiGoogleads /></i>
+          <i style={{ '--b': '#25D366' }}><SiWhatsapp /></i>
+        </span>
+        <span className="xmis__bars" aria-hidden="true">{[40, 62, 54, 78, 70, 92].map((h, i) => <i key={i} style={{ '--h': `${h}%`, '--i': i }} />)}</span>
+      </div>
+      <div className="xmis__card xmis__card--ai" style={{ '--c': '#E3EA3C' }}>
+        <span className="xmis__tag"><PiFlowArrowDuotone />AI team</span>
+        <NotifStack items={MISSION_NOTIFS} />
+      </div>
     </div>
   );
 }

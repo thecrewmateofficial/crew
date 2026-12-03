@@ -236,7 +236,7 @@ const projectList = [
     founder: {
       name: 'Navin',
       role: 'IT recruitment & career coaching',
-      image: '/people/navin.webp',
+      image: '/people/navin.jpg',
       initials: 'NV',
       quote: null,
     },

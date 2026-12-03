@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { navLinks, contact } from '../../data/site';
@@ -6,14 +6,25 @@ import { lockScroll, unlockScroll } from '../../lib/smooth';
 import BrandMark from './BrandMark';
 import { useLead, leadClick } from '../lead/useLead';
 
-const MENU = [{ to: '/', label: 'Home' }, ...navLinks];
+/* The full-screen menu: the main pages big, the rest small. */
+const MENU_MAIN = [
+  { to: '/technology', label: 'Technology', note: 'Websites, software, CRM and integrations', img: '/shots/emc-fullstack-card.webp' },
+  { to: '/growth', label: 'Growth', note: 'Brand, SEO, ads and funnels', img: '/shots/vistatech-card.webp' },
+  { to: '/ai-automation', label: 'AI & Automation', note: 'Agents, WhatsApp and workflows', img: '/shots/sarancastle-card.webp' },
+  { to: '/work', label: 'Our Work', note: 'A few of our projects', img: '/shots/agneljohn-card.webp' },
+  { to: '/products', label: 'Products', note: 'LogicQR and buildfree', img: '/real/logicqr-d.jpg' },
+  { to: '/about', label: 'About', note: 'Why Crewmate exists', img: '/shots/insightconsulting-card.webp' },
+];
+const MENU_MORE = navLinks.filter((l) => !MENU_MAIN.some((m) => m.to === l.to));
 /* Shown in the bar on wide screens; everything else lives in the menu. */
 const BAR = [
+  { to: '/', label: 'Home' },
   { to: '/technology', label: 'Technology' },
-  { to: '/growth', label: 'Marketing' },
-  { to: '/ai-automation', label: 'AI automation' },
-  { to: '/work', label: 'Work' },
-  { to: '/blog', label: 'Insights' },
+  { to: '/growth', label: 'Growth' },
+  { to: '/ai-automation', label: 'AI & Automation' },
+  { to: '/work', label: 'Our Work' },
+  { to: '/about', label: 'About' },
+  { to: '/careers', label: 'Careers' },
 ];
 
 /**
@@ -25,6 +36,7 @@ export default function SiteNav() {
   const location = useLocation();
   const { openLead } = useLead();
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(0);
 
   useEffect(() => { setOpen(false); }, [location.pathname]);
 
@@ -38,25 +50,59 @@ export default function SiteNav() {
 
   useEffect(() => () => unlockScroll(), []);
 
-  // The bar gains a solid glass background once the page has moved.
+  // The bar gains a solid glass background once the page has moved, slides
+  // away while scrolling down and comes back as soon as you scroll up.
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    let last = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (Math.abs(y - last) < 6) return;
+      setHidden(y > last && y > 140);
+      last = y;
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+  useEffect(() => { setHidden(false); }, [location.pathname]);
+
+  // A white pill slides behind the link under the pointer and rests on the
+  // current page's link.
+  const linksRef = useRef(null);
+  const movePill = (target) => {
+    const nav = linksRef.current;
+    if (!nav) return;
+    const el = target || nav.querySelector('a.is-current');
+    if (!el) { nav.style.setProperty('--po', 0); return; }
+    nav.style.setProperty('--px', `${el.offsetLeft}px`);
+    nav.style.setProperty('--pw', `${el.offsetWidth}px`);
+    nav.style.setProperty('--po', 1);
+  };
+  useLayoutEffect(() => { movePill(null); }, [location.pathname]);
+  useEffect(() => {
+    const onResize = () => movePill(null);
+    document.fonts?.ready.then(onResize);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   return (
-    <header className={`enav xnav${open ? ' is-open' : ''}${scrolled ? ' is-scrolled' : ''}${location.pathname === '/' ? ' enav--home' : ''}`}>
+    <header className={`enav xnav${open ? ' is-open' : ''}${scrolled ? ' is-scrolled' : ''}${hidden && !open ? ' is-hidden' : ''}${location.pathname === '/' ? ' enav--home' : ''}`}>
       <div className="xnav__bar">
       <Link className="enav__brand" to="/" aria-label="Crewmate home" data-cursor="hover">
         <BrandMark />
       </Link>
 
-      <nav className="xnav__links" aria-label="Main">
+      <nav className="xnav__links" aria-label="Main" ref={linksRef} onMouseLeave={() => movePill(null)}>
+        <span className="xnav__pill" aria-hidden="true" />
         {BAR.map((l) => (
-          <Link key={l.to} to={l.to} className={location.pathname.startsWith(l.to) ? 'is-current' : undefined} data-cursor="hover">{l.label}</Link>
+          <Link key={l.to} to={l.to} className={(l.to === '/' ? location.pathname === '/' : location.pathname.startsWith(l.to)) ? 'is-current' : undefined} data-cursor="hover" onMouseEnter={(e) => movePill(e.currentTarget)} onFocus={(e) => movePill(e.currentTarget)}>{l.label}</Link>
         ))}
       </nav>
 
@@ -66,7 +112,7 @@ export default function SiteNav() {
         data-cursor="hover"
         onClick={leadClick(openLead, { source: 'Navbar' })}
       >
-        Free growth plan
+        Let’s Talk <i className="xnav__go" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></i>
       </Link>
 
       <button
@@ -83,40 +129,49 @@ export default function SiteNav() {
       </button>
       </div>
 
-      <div className="emenu" id="emenu" aria-hidden={!open} data-lenis-prevent>
-        <div className="emenu__in">
-          <nav className="emenu__nav" aria-label="Site">
-            {MENU.map((link, i) => (
+      <div className="emenu xmenu" id="emenu" aria-hidden={!open} data-lenis-prevent>
+        <div className="xmenu__in">
+          <nav className="xmenu__main" aria-label="Site">
+            {MENU_MAIN.map((link, i) => (
               <Link
                 key={link.to}
                 to={link.to}
                 tabIndex={open ? 0 : -1}
-                className={location.pathname === link.to ? 'is-current' : undefined}
+                className={`xmenu__link${location.pathname.startsWith(link.to) ? ' is-current' : ''}${hover === i ? ' is-hover' : ''}`}
                 style={{ '--i': i }}
+                onMouseEnter={() => setHover(i)}
+                onFocus={() => setHover(i)}
                 onClick={() => setOpen(false)}
               >
-                <span className="emenu__n">( {String(i + 1).padStart(2, '0')} )</span>
-                <span className="emenu__t">{link.label}</span>
+                <span className="xmenu__t"><span>{link.label}</span></span>
+                <span className="xmenu__note">{link.note}</span>
               </Link>
             ))}
           </nav>
 
-          <aside className="emenu__side">
-            <p className="emenu__k">Your Business. Our Crew.</p>
-            <p className="emenu__pitch">The technology, growth and automation behind your business, built and run as one connected system.</p>
-            <Link
-              to="/contact"
-              className="ebtn"
-              tabIndex={open ? 0 : -1}
-              onClick={(e) => { setOpen(false); leadClick(openLead, { source: 'Menu' })(e); }}
-            >
-              <span>Get my free growth plan</span>
-            </Link>
-            <p className="emenu__k">Reach us</p>
-            <a href={`mailto:${contact.email}`} tabIndex={open ? 0 : -1}>{contact.email}</a>
-            <a href={contact.phoneHref} tabIndex={open ? 0 : -1}>{contact.phone}</a>
-            <div className="emenu__social">
-              <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" tabIndex={open ? 0 : -1}><FaWhatsapp /></a>
+          <aside className="xmenu__side">
+            <div className="xmenu__preview" aria-hidden="true">
+              {MENU_MAIN.map((m, i) => (
+                <img key={m.img} src={m.img} alt="" loading="lazy" decoding="async" className={hover === i ? 'is-on' : undefined} />
+              ))}
+            </div>
+            <nav className="xmenu__more" aria-label="More">
+              {[{ to: '/', label: 'Home' }, ...MENU_MORE].map((l) => (
+                <Link key={l.to} to={l.to} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className={location.pathname === l.to ? 'is-current' : undefined}>{l.label}</Link>
+              ))}
+            </nav>
+            <div className="xmenu__contact">
+              <Link
+                to="/contact"
+                className="xmenu__cta"
+                tabIndex={open ? 0 : -1}
+                onClick={(e) => { setOpen(false); leadClick(openLead, { source: 'Menu' })(e); }}
+              >
+                Let’s Talk <span aria-hidden="true">→</span>
+              </Link>
+              <a href={`mailto:${contact.email}`} tabIndex={open ? 0 : -1}>{contact.email}</a>
+              <a href={contact.phoneHref} tabIndex={open ? 0 : -1}>{contact.phone}</a>
+              <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="xmenu__wa"><FaWhatsapp aria-hidden="true" /> WhatsApp</a>
             </div>
           </aside>
         </div>

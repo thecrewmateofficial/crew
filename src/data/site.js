@@ -18,7 +18,7 @@ export const contact = {
   phoneHref: 'tel:+919150172615',
   whatsapp: `https://wa.me/919150172615?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
   /* Instagram and LinkedIn links come back once Crewmate's own pages are up. */
-  location: 'Chennai · Trichy, Tamil Nadu, India',
+  location: 'Chennai, Tamil Nadu, India',
 };
 
 /** The production origin, used for canonical URLs and structured data. */
@@ -30,6 +30,7 @@ export const navLinks = [
   { to: '/growth', label: 'Growth' },
   { to: '/ai-automation', label: 'AI & Automation' },
   { to: '/work', label: 'Our Work' },
+  { to: '/products', label: 'Products' },
   { to: '/campaigns/pookie-couple', label: 'Campaigns' },
   { to: '/about', label: 'About' },
   { to: '/careers', label: 'Careers' },

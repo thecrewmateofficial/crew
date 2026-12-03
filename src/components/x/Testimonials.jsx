@@ -1,5 +1,5 @@
 import { testimonials } from '../../data/testimonials';
-import { Label } from './Blocks';
+import { Label, StartButton } from './Blocks';
 
 const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -7,14 +7,15 @@ const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('
  * What clients said, in their own words. Quotes come word for word from
  * src/data/testimonials.js and are never edited here.
  */
-export default function Testimonials({ n = '', className = '' }) {
+export default function Testimonials({ n = '', className = '', label = 'In their words', title, lede, cta }) {
   if (!testimonials.length) return null;
   return (
     <section className={`esec cm-quotes ${className}`.trim()} data-chapter="Client words" aria-labelledby="cm-quotes-title">
       <div className="ewrap">
         <header className="ehead">
-          <Label n={n}>In their words</Label>
-          <h2 className="etitle etitle--xl" id="cm-quotes-title" data-split>What clients <em>say about the work.</em></h2>
+          <Label n={n}>{label}</Label>
+          <h2 className="etitle etitle--xl" id="cm-quotes-title" data-split>{title || <>What clients <em>say about the work.</em></>}</h2>
+          {lede && <p className="elede" data-rise>{lede}</p>}
         </header>
         <div className="cm-quotes__grid">
           {testimonials.map((t) => (
@@ -36,6 +37,11 @@ export default function Testimonials({ n = '', className = '' }) {
             </figure>
           ))}
         </div>
+        {cta && (
+          <div className="ecenter" data-rise style={{ marginTop: '3rem' }}>
+            <StartButton source="Testimonials" requirement="Not sure yet, need guidance">{cta}</StartButton>
+          </div>
+        )}
       </div>
     </section>
   );

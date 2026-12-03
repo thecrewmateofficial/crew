@@ -134,6 +134,9 @@ function localEnquiryApi() {
 export default defineConfig(({ isPreview }) => ({
   plugins: [react(), servePrerendered(), localEnquiryApi()],
 
+  // scripts/prerender.js reads the manifest to preload each page's chunks.
+  build: { manifest: true },
+
   /**
    * Dev needs the SPA fallback: no prerendered files exist there, so every
    * deep link has to be answered with index.html and routed client-side.

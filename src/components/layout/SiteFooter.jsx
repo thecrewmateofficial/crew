@@ -1,26 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FaWhatsapp } from 'react-icons/fa6';
-import { contact, policies } from '../../data/site';
+import { contact } from '../../data/site';
 import { brand } from '../../data/brand';
 import { posts } from '../../data/blog';
 import { scrollToTop } from '../../lib/smooth';
 import BrandMark from './BrandMark';
 
-const CREWS = [
+const EXPLORE = [
   { to: '/technology', label: 'Technology' },
   { to: '/growth', label: 'Growth' },
   { to: '/ai-automation', label: 'AI & Automation' },
-  { to: '/#ecosystem', label: 'The ecosystem' },
+  { to: '/work', label: 'Our Work' },
+  { to: '/products', label: 'Products' },
+  { to: '/about', label: 'About Us' },
+  { to: '/blog', label: 'Insights' },
+  { to: '/careers', label: 'Careers' },
 ];
 
-const COMPANY = [
-  { to: '/about', label: 'About' },
-  { to: '/work', label: 'Our Work' },
-  { to: '/campaigns/pookie-couple', label: 'Campaigns' },
-  { to: '/careers', label: 'Careers' },
-  { to: '/blog', label: 'Insights' },
-  { to: '/contact', label: 'Contact' },
+/* The two the copy deck asks for; the refund policy stays on /terms. */
+const LEGAL = [
+  { to: '/terms?policy=privacy', label: 'Privacy Policy' },
+  { to: '/terms?policy=terms', label: 'Terms & Conditions' },
 ];
 
 /* Every client's case study, linked by name from every page. */
@@ -42,20 +42,17 @@ export default function SiteFooter() {
         <div className="efoot__grid">
           <div className="efoot__brand">
             <Link to="/" aria-label="Crewmate home"><BrandMark /></Link>
-            <p>{brand.positioning}. {brand.promise}</p>
-            <div className="efoot__social">
-              <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><FaWhatsapp /></a>
-            </div>
+            <p><b>{brand.short}</b> {brand.footer}</p>
           </div>
-          <nav aria-label="The crews"><p>( The crews )</p>{CREWS.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}</nav>
-          <nav aria-label="Company"><p>( Company )</p>{COMPANY.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}</nav>
+          <nav aria-label="Explore"><p>( Explore )</p>{EXPLORE.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}</nav>
           <nav aria-label="Clients" className="efoot__clients"><p>( Clients )</p>{CLIENTS.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}</nav>
-          <div className="efoot__contact"><p>( Contact )</p><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={contact.phoneHref}>{contact.phone}</a><span>{contact.location}</span></div>
+          <div className="efoot__contact"><p>( Connect )</p><a href={`mailto:${contact.email}`}>Email: {contact.email}</a><a href={contact.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp: {contact.phone}</a><span>{contact.location}</span></div>
+          <nav aria-label="Legal"><p>( Legal )</p>{LEGAL.map((l) => <Link key={l.to} to={l.to}>{l.label}</Link>)}</nav>
         </div>
 
         <div className="efoot__base">
-          <span>© {year} Crewmate</span>
-          <nav aria-label="Legal">{policies.map((p) => <Link key={p.id} to={`/terms?policy=${p.id}`}>{p.label}</Link>)}</nav>
+          <span>© {year} Crewmate. All rights reserved.</span>
+          <span className="efoot__sign">Built for businesses that want to move forward.</span>
           <button type="button" onClick={scrollToTop}>Back to top ↑</button>
         </div>
       </div>

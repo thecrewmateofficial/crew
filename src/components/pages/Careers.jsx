@@ -3,19 +3,17 @@ import { Link, useParams } from 'react-router-dom';
 import { jobs as builtInJobs, jobBySlug } from '../../data/careers';
 import { contact } from '../../data/site';
 import { validateApplication, checkResume, EXPERIENCE, NOTICE, OPEN_APPLICATION } from '../../../server/careers.js';
-import { Label, Display, Arrow, Trail } from '../x/Blocks';
+import { Label, Display, Arrow } from '../x/Blocks';
 import PageMeta from '../seo/PageMeta';
 import NotFound from '../common/NotFound';
 import { useEditorial } from '../../lib/editorial';
 
-/* Real work around the page title, written in on load. */
-const HERO_TRAIL = [
-  { src: '/shots/emc-fullstack-card.webp', l: 3, t: 14, w: 12 },
-  { src: '/shots/vistatech-mobile.webp', l: 8, t: 46, w: 5.5, r: '1 / 1', pos: 'center top' },
-  { src: '/shots/emc-uiux-card.webp', l: 2, t: 68, w: 10 },
-  { src: '/shots/narpaviproperties-card.webp', l: 79, t: 10, w: 13 },
-  { src: '/campaigns/pookie/mobile.jpg', l: 89, t: 38, w: 5.5, r: '1 / 1', pos: 'center top' },
-  { src: '/shots/hrlearnershub-card.webp', l: 81, t: 62, w: 14 },
+/* Taken from the benefits listed on the roles in src/data/careers.js. */
+const PERKS = [
+  ['Flexible hours', 'Plan your day around the work, not the clock.'],
+  ['Real projects', 'Websites, campaigns and automations for live businesses.'],
+  ['Learn across crews', 'Technology, growth and AI sit in one team.'],
+  ['Mentorship', 'Interns work beside experienced crew members, with a path to full time.'],
 ];
 
 const HOW = [
@@ -47,17 +45,16 @@ export function Careers() {
     <div className="e cm-careers">
       <PageMeta
         path="/careers"
-        title="Careers at Crewmate | Join the crew in Chennai and Trichy"
-        description="Open roles at Crewmate in technology, design, content and sales. Build and run real products and campaigns for businesses across India, with teams in Chennai and Trichy."
+        title="Careers at Crewmate | Join the crew in Chennai"
+        description="Open roles at Crewmate in technology, design, content and sales. Build and run real products and campaigns for businesses across India, with the team in Chennai."
         socialTitle="Careers at Crewmate"
       />
       <section className="epage epage--careers" data-chapter="Careers" aria-labelledby="cm-careers-title">
-        <Trail items={HERO_TRAIL} className="etrail--page" mode="load" />
         <div className="ewrap ecenter epage__in">
           <Display as="h1" id="cm-careers-title" boot className="edisplay--page" lines={['Join', { t: 'the crew.', i: true }]} />
           <p className="elede epage__lede" data-split>
             We plan, build and run the technology, marketing and automation behind businesses across India. If you would rather
-            own the outcome than wait for a ticket, there is a seat for you in Chennai or Trichy.
+            own the outcome than wait for a ticket, there is a seat for you in Chennai.
           </p>
           <p className="ework-page__count" data-rise><b>{list.length}</b> roles <em>open now</em>{openings > 0 && <> · <b>{openings}</b> openings</>}</p>
         </div>
@@ -112,10 +109,16 @@ export function Careers() {
 
       <section className="esec cm-apply-open" id="apply" data-chapter="Open application" aria-labelledby="cm-open-title">
         <div className="ewrap cm-jobgrid">
-          <div>
+          <div className="cm-open__side">
             <Label n="03">Not the right role?</Label>
             <h2 className="etitle etitle--xl" id="cm-open-title" data-split>Send your CV <em>anyway.</em></h2>
             <p className="elede" data-rise>We hire when we meet the right person. Send an open application and we will keep it on file for the next opening that fits.</p>
+            <ul className="cm-perks">
+              {PERKS.map(([t, b], i) => (
+                <li key={t} data-rise style={{ '--i': i }}><span>( {String(i + 1).padStart(2, '0')} )</span><b>{t}</b><p>{b}</p></li>
+              ))}
+            </ul>
+            <p className="cm-open__mail" data-rise>Prefer email? Send your CV to <a href={`mailto:${contact.email}?subject=${encodeURIComponent('Open application')}`} className="elink">{contact.email}</a></p>
           </div>
           <div className="cm-apply" data-rise>
             <ApplyForm role={OPEN_APPLICATION} />
@@ -285,7 +288,11 @@ export function ApplyForm({ role }) {
       </div>
       <F label="Portfolio, GitHub or LinkedIn" optional><input type="url" inputMode="url" placeholder="https://" value={v.portfolio} onChange={set('portfolio')} /></F>
       <F label="CV (PDF or Word, under 5 MB)" error={errors.resume}>
-        <input ref={fileRef} className="cm-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => { setFile(e.target.files?.[0] || null); setErrors((x) => ({ ...x, resume: undefined })); }} required />
+        <span className={`cm-drop${file ? ' has-file' : ''}`}>
+          <input ref={fileRef} className="cm-file" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => { setFile(e.target.files?.[0] || null); setErrors((x) => ({ ...x, resume: undefined })); }} required />
+          <span className="cm-drop__ic" aria-hidden="true">{file ? '✓' : '↑'}</span>
+          <span className="cm-drop__t"><b>{file ? file.name : 'Upload your CV'}</b><small>{file ? `${(file.size / 1024 / 1024).toFixed(1)} MB · click to change` : 'Click or drop a file here'}</small></span>
+        </span>
       </F>
       <F label="Anything you want us to know" optional><textarea rows="3" value={v.note} onChange={set('note')} /></F>
       <div className="xf__hp" aria-hidden="true"><label>Leave this empty<input type="text" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></label></div>

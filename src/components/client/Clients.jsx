@@ -4,7 +4,6 @@ import { projects } from '../../data/portfolio';
 import { posts } from '../../data/blog';
 import { logoWall } from '../../data/brand';
 import { Label, Display, Arrow, FinalCta, Trail } from '../x/Blocks';
-import Testimonials from '../x/Testimonials';
 import PageMeta from '../seo/PageMeta';
 import PortfolioSchema from '../seo/PortfolioSchema';
 import { useEditorial } from '../../lib/editorial';
@@ -12,16 +11,18 @@ import { useEditorial } from '../../lib/editorial';
 const caseFor = (id) => posts.find((p) => p.client === id);
 const byId = (id) => projects.find((p) => p.id === id);
 
-/** Six featured builds get a chapter each; the rest sit in the index below. */
+/** Every project gets a chapter of its own. */
 const FEATURED = [
-  { id: 'vistatech', mobile: 'vistatech', problem: 'An unusual promise (pay half only after you are placed) that has to feel believable in seconds.' },
+  { id: 'agneljohn', mobile: 'agneljohn', problem: 'A founder who scaled to ₹10 crore, selling his playbook on one page to people who already teach for a living.' },
   { id: 'errormakesclever', mobile: 'errormakesclever', problem: 'Several bootcamps, each with its own student and goal, under one brand.' },
-  { id: 'agneljohn', mobile: null, problem: 'A founder who scaled to ₹10 crore, selling his playbook on one page to people who already teach for a living.' },
-  { id: 'sarancastle', mobile: 'sarancastle', problem: 'Custom handmade products, bulk orders and class bookings in one place.' },
-  { id: 'narpaviproperties', mobile: null, problem: 'Land buyers who need to trust the title before they will even call.' },
+  { id: 'vistatech', mobile: 'vistatech', problem: 'An unusual promise (pay half only after you are placed) that has to feel believable in seconds.' },
+  { id: 'narpaviproperties', mobile: 'narpaviproperties', problem: 'Land buyers who need to trust the title before they will even call.' },
   { id: 'insightconsulting', mobile: 'insightconsulting', problem: 'A dry, technical service that stressed business owners must choose quickly.' },
+  { id: 'cutscoffeestudio', mobile: 'cutscoffeestudio', problem: 'An editing studio and a course business that had to live under one creator brand.' },
+  { id: 'hrlearnershub', mobile: 'hrlearnershub', problem: 'Convincing HR aspirants that a 60-day programme leads to a real job.' },
+  { id: 'townscholar', mobile: 'townscholar', problem: 'A creator programme that had to turn a podcast audience into enrolments.' },
+  { id: 'sarancastle', mobile: 'sarancastle', problem: 'Custom handmade products, bulk orders and class bookings in one place.' },
 ];
-const REST = ['cutscoffeestudio', 'townscholar', 'hrlearnershub'];
 
 /* Pictures that write themselves around the page title on load. */
 const HERO_TRAIL = [
@@ -75,7 +76,7 @@ function Clients() {
     <div id="work" className="e">
       <PageMeta
         path="/work"
-        title="Our Work | Real projects, live now | Crewmate"
+        title="Our Projects & Case Studies – Crewmate"
         description="Websites, e-commerce, course platforms and lead-generation sites built for real businesses. Every project is live, with a short case study and a link to the working site."
         socialTitle="Our Work | Crewmate"
       />
@@ -88,7 +89,6 @@ function Clients() {
             Real projects for real businesses: edtech, real estate, handmade commerce, consulting and creators. Here is who
             they are, what was in their way and what we built. Every project is live, so you can open it and judge for yourself.
           </p>
-          <p className="ework-page__count" data-rise><b>{projects.length}</b> featured projects <em>live today</em></p>
         </div>
       </section>
 
@@ -100,53 +100,17 @@ function Clients() {
         </div>
       </div>
 
-      <section className="esec ewfs" data-chapter="Featured" aria-label="Featured case studies">
+      <section className="esec ewfs" data-chapter="Projects" aria-label="Our projects">
         <div className="ewrap ewrap--narrow ecenter">
-          <Label n="01">Featured</Label>
-          <p className="etitle etitle--xl" data-split>Six businesses, <em>six different problems.</em></p>
+          <Label n="01">Our projects</Label>
+          <p className="etitle etitle--xl" data-split>A few of our projects, <em>each a different problem.</em></p>
         </div>
         <div className="ewrap ewfs__list">
           {FEATURED.map((f, i) => <Feature f={f} i={i} key={f.id} />)}
         </div>
       </section>
 
-      <section className="esec esec--paper2 emore" data-chapter="More work" aria-labelledby="emore-title">
-        <div className="ewrap">
-          <header className="ehead ehead--split">
-            <div>
-              <Label n="02">More work</Label>
-              <h2 className="etitle etitle--xl" id="emore-title" data-split>Course pages, creator brands <em>and training businesses.</em></h2>
-            </div>
-          </header>
-          <ol className="eindex">
-            {REST.map((id, k) => {
-              const p = byId(id);
-              const cs = caseFor(id);
-              return (
-                <li className="eindex__row" key={id} data-rise>
-                  <span className="eindex__n">( {String(FEATURED.length + k + 1).padStart(2, '0')} )</span>
-                  <div className="eindex__main">
-                    <h3>{p.name}</h3>
-                    <p>{p.tagline}</p>
-                  </div>
-                  <p className="eindex__meta">{p.category} · {p.year}</p>
-                  <div className="eindex__links">
-                    {cs && <Link to={`/work/${cs.slug}`} className="elink">Case study <Arrow /></Link>}
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="elink">Live site <Arrow /></a>
-                  </div>
-                  <span className="eindex__peek" aria-hidden="true">
-                    <img src={`/shots/${id}-card.webp`} alt="" width="1280" height="800" loading="lazy" decoding="async" />
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
-
-      <Testimonials n="03" />
-
-      <FinalCta source="Work page closing section" n="04" />
+      <FinalCta source="Work page closing section" n="02" />
     </div>
   );
 }

@@ -12,23 +12,31 @@
 export const brand = {
   name: 'Crewmate',
   tagline: 'Your Business. Our Crew.',
-  positioning: 'Your CTO, your CMO and your AI team, under one crew',
+  positioning: 'The team that builds and runs the systems behind growing businesses',
+  short: 'Your technology, growth and AI team.',
+  footer: 'We build the systems behind growing businesses.',
   promise:
-    'Skip hiring a CTO, a marketing head and an automation team. Bring in one crew that plans, builds and runs all three, and get the output of a full in-house team from day one.',
+    'We build your technology, bring in customers and automate the work behind your business, all through one connected team.',
 };
 
 export const hero = {
-  eyebrow: 'Technology · Growth · Intelligence',
+  eyebrow: 'Your outsourced technology, growth & AI team',
+  lines: ['Your business needs more than an agency.', 'It needs', 'a crew.'],
   lede:
-    'Crewmate gives your business a CTO, a CMO and an AI and automation team in one crew: the software, the marketing and the automation, planned together and run as one system.',
+    'We build your technology, bring in customers and automate the work behind your business — all through one connected team.',
+  primary: 'Let’s build together',
+  secondary: 'Explore what we do',
+  sign: ['Technology. Growth. Intelligence.', 'One crew. Everything connected.'],
 };
 
 /* ---------------- chapter 01 · the problem ---------------- */
 
 export const problem = {
-  title: 'Growing a business shouldn’t mean managing ten different teams.',
+  label: 'The problem',
+  title: 'You started a business. Not a full-time job managing vendors.',
   body:
-    'One agency for marketing. Another team for software. A separate tool for sales. Spreadsheets for everything in between. Each piece works on its own and none of them talk to each other, so the owner ends up being the integration.',
+    'One team builds your website. Another runs your marketing. Someone else manages your CRM. And when something needs fixing, you’re the one connecting the dots.',
+  cta: 'Here’s a better way',
   /** Fragments of a typical business, drawn as disconnected systems. */
   fragments: [
     { key: 'marketing', label: 'Marketing agency', note: 'Campaigns that never see the sales data', fix: 'Campaigns learn from real sales' },
@@ -43,23 +51,27 @@ export const problem = {
 /* ---------------- chapter 02 · the realisation ---------------- */
 
 export const realisation = {
-  title: 'What if everything worked together?',
+  label: 'A better way',
+  title: 'It needs one team that understands the whole picture.',
   body:
-    'A lead from your website should reach your CRM without anyone copying it. A sale should update your finance. A campaign should learn from what actually closed. Technology, marketing and operations are not separate departments, they are one system, and they should be built like one.',
+    'Your business doesn’t need more disconnected service providers. It needs the website, the marketing and the operations planned by one team, so a lead reaches your CRM on its own, a campaign learns from what actually sold and nobody has to connect the dots by hand.',
 };
 
 /* ---------------- chapter 03 · introducing Crewmate ---------------- */
 
 export const intro = {
-  title: 'Meet the crew behind your next stage of growth.',
-  statement: 'Your business deserves a crew, not a list of vendors.',
-  body:
-    'Crewmate is an extended team that sits beside yours. We plan the technology, build the growth engine and automate the repetitive work, and we stay to run it. You get one accountable crew that understands how your business operates, not just how to build software.',
-  philosophy: [
-    { title: 'Systems, not projects', body: 'A website or a campaign is a piece. We build the whole system the piece belongs to.' },
-    { title: 'Your business first', body: 'We study how you sell, serve and operate before we choose a single tool.' },
-    { title: 'One crew', body: 'Technology, growth and automation are planned together so nothing falls between teams.' },
+  label: 'Meet your new crew',
+  title: 'Three capabilities. One team. A business that works better.',
+  body: [
+    'Most agencies focus on individual deliverables. We look at how everything works together.',
+    'From the technology your business runs on to the marketing that drives demand and the automation that saves time, we bring the right capabilities together under one roof.',
   ],
+  capabilities: [
+    { n: '01', key: 'technology', title: 'Technology', body: 'Build the digital foundation.', to: '/technology' },
+    { n: '02', key: 'growth', title: 'Growth', body: 'Turn attention into customers.', to: '/growth' },
+    { n: '03', key: 'intelligence', title: 'Intelligence', body: 'Make everyday operations smarter.', to: '/ai-automation' },
+  ],
+  cta: 'Explore our capabilities',
 };
 
 /* ---------------- chapter 04 · three crews ---------------- */
@@ -72,10 +84,13 @@ export const crews = [
     role: 'Your outsourced CTO',
     verb: 'Build the foundation.',
     to: '/technology',
-    title: 'The foundation your business runs on.',
+    title: 'Build the technology your business will grow on.',
+    lead: 'Your digital infrastructure should do more than look good. It should solve problems, support your operations and create room to scale.',
     body:
-      'Custom software, websites, applications and business platforms, designed around how your team actually works and connected into one digital infrastructure.',
-    points: ['Custom software and web applications', 'Websites and business platforms', 'CRM and ERP systems', 'Integrations and digital infrastructure'],
+      'We design and develop websites, applications and custom business systems that turn complex requirements into simple, reliable experiences.',
+    listTitle: 'What we build',
+    points: ['Business websites and web applications', 'Custom software and platforms', 'CRM and ERP solutions', 'API integrations', 'Digital infrastructure and system development'],
+    cta: 'Explore Technology',
     requirement: 'Technology: custom software, websites or platforms',
   },
   {
@@ -85,10 +100,13 @@ export const crews = [
     role: 'Your outsourced CMO',
     verb: 'Build the demand.',
     to: '/growth',
-    title: 'The engine that brings the right customers in.',
+    title: 'Turn your marketing into a real growth engine.',
+    lead: 'More visibility is good. More qualified customers are better.',
     body:
-      'Brand, content, SEO and performance marketing, plus the funnels behind them: ads, landing pages, WhatsApp and email campaigns, tracked from first click to closed sale.',
-    points: ['Marketing funnel setup', 'WhatsApp and email campaigns', 'SEO and performance ads', 'Brand strategy and content'],
+      'We bring brand strategy, content, performance marketing and conversion optimisation together to help your business attract the right audience and turn attention into action.',
+    listTitle: 'What we do',
+    points: ['Brand strategy and positioning', 'Digital marketing', 'SEO and organic growth', 'Performance advertising', 'Content and social media', 'Landing pages and conversion funnels'],
+    cta: 'Explore Growth',
     requirement: 'Growth: marketing, SEO or lead generation',
   },
   {
@@ -98,10 +116,13 @@ export const crews = [
     role: 'Your AI & automation team',
     verb: 'Build the efficiency.',
     to: '/ai-automation',
-    title: 'The work that should never need a person.',
+    title: 'Let your business run smarter, not harder.',
+    lead: 'Your team’s time is too valuable to spend on repetitive work.',
     body:
-      'Workflow automations and AI steps that capture every enquiry, qualify it, route it and follow up across your CRM, WhatsApp, email and sheets, so nothing is copied by hand.',
-    points: ['Workflow automation', 'Lead routing and follow-up', 'CRM and sheet sync', 'AI steps where they help'],
+      'We connect your tools, automate everyday processes and build AI-powered workflows that help your business respond faster, operate efficiently and scale without unnecessary complexity.',
+    listTitle: 'What we automate',
+    points: ['AI agents and assistants', 'WhatsApp automation', 'Lead qualification and routing', 'CRM and workflow automation', 'Business process automation', 'System integrations'],
+    cta: 'Explore AI & Automation',
     requirement: 'Intelligence: AI agents and automation',
   },
 ];
@@ -109,9 +130,12 @@ export const crews = [
 /* ---------------- chapter 05 · the ecosystem ---------------- */
 
 export const ecosystem = {
-  title: 'Your business, as one connected system.',
+  label: 'Everything works better together',
+  title: 'The real advantage isn’t having three services. It’s having them work as one.',
   body:
-    'Every business already has these pieces. The difference is whether they are connected. Select a part of the system to see what it does, and how our AI agents and automations keep it moving.',
+    'Imagine a customer discovering your brand, visiting your website, submitting an enquiry, receiving an instant response and entering your sales pipeline — without your team manually connecting every step. That’s what happens when technology, growth and intelligence work together.',
+  flow: ['Discover', 'Attract', 'Convert', 'Automate', 'Grow'],
+  flowNote: 'One connected system, built around your business.',
   nodes: [
     { key: 'website', label: 'Website', crew: 'Technology', body: 'The front door. Fast, clear and built to turn visitors into enquiries, not just to look good.' },
     { key: 'leads', label: 'Leads', crew: 'Growth', body: 'Every enquiry from every channel lands in one place, tagged with where it came from.' },
@@ -122,33 +146,35 @@ export const ecosystem = {
     { key: 'comms', label: 'Customer communication', crew: 'Intelligence', body: 'WhatsApp, email and chat handled in your voice, with a person one tap away.' },
     { key: 'analytics', label: 'Analytics', crew: 'Growth', body: 'One view from the first click to the closed sale, so marketing learns from what actually sells.' },
   ],
-  agentNote: 'AI agents travel the links between these systems, moving information and doing the repeat work.',
+  agentNote: 'Automations pass the information between these systems, so nobody types it twice.',
 };
 
 /* ---------------- chapter 06 · built around your business ---------------- */
 
 export const builtAround = {
-  title: 'We don’t force your business into our software.',
-  body:
-    'Every business sells, serves and operates differently. So we start with yours, find where it leaks time and money, and build the platform that fits. Where a tool you already use works well, we connect it instead of replacing it.',
-  generic: [
-    'The same software for every business',
-    'Your process bent to fit the tool',
-    'New tools stacked on old ones',
-    'Nobody owns the whole picture',
-  ],
-  custom: [
-    'Platforms shaped around how you work',
-    'Software that follows your process',
-    'Existing tools connected, not discarded',
-    'One crew accountable for the whole system',
-  ],
+  label: 'How we work',
+  title: 'No unnecessary complexity. Just a crew that gets things moving.',
   steps: [
-    { n: '01', name: 'Understand', body: 'We learn how your business sells, serves and operates, and who does what.' },
-    { n: '02', name: 'Find the gaps', body: 'We map where work is repeated, leads are lost and systems don’t connect.' },
-    { n: '03', name: 'Build it custom', body: 'We design and build the platforms and automations your business actually needs.' },
-    { n: '04', name: 'Connect what exists', body: 'Your current tools are wired into the system so nothing is thrown away needlessly.' },
-    { n: '05', name: 'Keep improving', body: 'We stay on to measure, refine and extend the ecosystem as the business grows.' },
+    { n: '01', name: 'Understand', body: 'We learn about your business, your challenges and where you want to go.' },
+    { n: '02', name: 'Identify', body: 'We find the gaps, opportunities and systems that need attention.' },
+    { n: '03', name: 'Build', body: 'We create the right solutions around your actual business needs.' },
+    { n: '04', name: 'Connect', body: 'We bring your tools, teams and workflows together.' },
+    { n: '05', name: 'Improve', body: 'We monitor, refine and keep making things work better.' },
+  ],
+  cta: 'Let’s start a conversation',
+};
+
+/* ---------------- why Crewmate ---------------- */
+
+export const why = {
+  label: 'Why Crewmate',
+  title: 'We don’t just deliver projects. We take ownership of the bigger picture.',
+  points: [
+    { title: 'One connected team', body: 'No juggling multiple agencies. Get the right expertise working together.' },
+    { title: 'Built around your business', body: 'No unnecessary templates or one-size-fits-all solutions.' },
+    { title: 'Business-first thinking', body: 'We focus on outcomes, not just deliverables.' },
+    { title: 'Long-term partnership', body: 'We stay involved, keep improving and grow alongside your business.' },
+    { title: 'Clear communication', body: 'Know what’s happening, what’s next and who’s responsible.' },
   ],
 };
 
@@ -165,36 +191,59 @@ export const audiences = [
 /* ---------------- chapter 08 · proof of work ---------------- */
 
 export const proof = {
-  title: 'Real brands. Real work. Live right now.',
-  body: 'No mock-ups and no concept shots. Every project below is a live business you can open and judge for yourself.',
+  label: 'Selected work',
+  title: 'Good work speaks. Here’s some of ours.',
+  body: 'Every business has a different challenge. We build solutions that meet those challenges with the right mix of technology, creativity and strategy.',
+  cta: 'Explore all projects',
+};
+
+/**
+ * The project cards on the home page and the work page. Challenge and scope
+ * come from the live sites and the case studies; no outcomes are claimed
+ * here unless the client has published them.
+ */
+export const workNotes = {
+  vistatech: { services: 'Technology · Growth', challenge: 'An unusual promise (pay half only after you are placed) that has to feel believable in seconds.', built: 'A programme landing page with placed students, hiring partners, the full syllabus and a short form that books a mentor call.' },
+  errormakesclever: { services: 'Technology · Growth', challenge: 'Several bootcamps, each with its own student and goal, under one brand.', built: 'A multi-page site with a landing page for every course, each written for the student it serves.' },
+  agneljohn: { services: 'Technology · Growth', challenge: 'A founder who scaled to ₹10 crore, selling his playbook on one page to people who already teach for a living.', built: 'A long-form landing page and enrolment flow that tells the story and takes the payment.' },
+  narpaviproperties: { services: 'Technology', challenge: 'Land buyers who need to trust the title before they will even call.', built: 'A brand site that shows every project, its approvals and its location, with an enquiry on every page.' },
+  sarancastle: { services: 'Technology', challenge: 'Custom handmade products, bulk orders and class bookings in one place.', built: 'An e-commerce store with class booking and a gallery of the work, run from one dashboard.' },
+  insightconsulting: { services: 'Technology', challenge: 'A dry, technical service that stressed business owners must choose quickly.', built: 'A brand site with a clear service catalogue and an enquiry path from every service.' },
+  cutscoffeestudio: { services: 'Technology', challenge: 'An editing studio and a course business that had to live under one creator brand.', built: 'A brand site and course storefront for Premiere Pro, Photoshop and Reels courses.' },
+  hrlearnershub: { services: 'Technology · Growth', challenge: 'Convincing HR aspirants that a 60-day programme leads to a real job.', built: 'A brand site, programme page and enrolment flow led by mentors and outcomes.' },
+  townscholar: { services: 'Technology · Growth', challenge: 'A creator programme that had to turn a podcast audience into enrolments.', built: 'A narrative course page that tells the founder’s story and captures every lead.' },
 };
 
 /* ---------------- FAQs ---------------- */
 
 export const homeFaqs = [
   {
-    q: 'What does Crewmate do?',
-    a: 'Crewmate is an extended technology and growth team for businesses. We build custom software, websites and business platforms (Technology), run brand, content, SEO and performance marketing (Growth), and build AI agents and workflow automation (Intelligence), as one connected system rather than three separate vendors.',
+    q: 'What exactly does Crewmate do?',
+    a: 'Crewmate is a technology, growth and AI automation partner. We help businesses build digital platforms, acquire customers and streamline operations through connected solutions.',
   },
   {
-    q: 'How is this different from a website or marketing agency?',
-    a: 'An agency delivers a piece: a website, a campaign. We build and connect the whole system around it, so your website feeds your CRM, your marketing learns from your sales and repetitive work is automated. You deal with one crew instead of managing several teams.',
+    q: 'Do I need to use all three services?',
+    a: 'Not at all. You can work with us on a single project or bring us in as a long-term partner across multiple areas.',
   },
   {
-    q: 'Do we have to replace the tools we already use?',
-    a: 'No. We start by understanding how your business works and keep what is working. Existing tools such as payment gateways, accounting software or a current CRM can be connected into the system, and we say so plainly when a ready-made tool is the better answer.',
+    q: 'Do you work with startups or established businesses?',
+    a: 'We work with businesses at different stages, particularly those looking to improve their technology, marketing and operations.',
   },
   {
-    q: 'Can you build AI agents for WhatsApp and our website?',
-    a: 'Yes. We build AI agents trained on your products, pricing and policies that answer enquiries, qualify leads, book appointments and follow up on WhatsApp, website chat and email, and hand the conversation to your team when a person should step in. WhatsApp Business messaging is billed by Meta and its providers, and we name that cost in the scope.',
+    q: 'Can you work with our existing systems?',
+    a: 'Yes. We can assess your current tools and identify ways to integrate, improve or extend them wherever technically feasible.',
+  },
+  {
+    q: 'Do you offer ongoing support?',
+    a: 'Yes. Depending on the engagement, we can provide maintenance, optimisation, marketing management and ongoing automation support.',
+  },
+  {
+    q: 'How do we get started?',
+    a: 'Tell us about your business and what you’re trying to achieve. We’ll understand your requirements and recommend the right way forward.',
   },
   {
     q: 'Who owns what you build?',
     a: 'You do. After final payment, the code, designs and data belong to you.',
-  },
-  {
-    q: 'How does a project start, and what does it cost?',
-    a: 'It starts with a conversation about your business, then a written scope, timeline and cost, agreed before any work begins. Every project is custom, so we do not publish fixed prices.',
   },
   {
     q: 'Do you work with businesses outside India?',
@@ -213,9 +262,19 @@ export const servicePages = {
     role: 'Your outsourced CTO',
     path: '/technology',
     title: 'Technology, built around your business',
+    seoTitle: 'Outsourced CTO, SaaS & Custom Software Development | Crewmate',
+    seoKeywords: 'outsourced CTO, CTO as a service, SaaS development company, custom software development, web development company Chennai, web app development India, mobile app development, CRM development, ERP, API integrations, Crewmate',
+    headline: 'Build the technology your business will grow on.',
+    forWho: [
+      'Businesses running on spreadsheets and tools that don’t talk to each other',
+      'Founders who need a website or platform built properly the first time',
+      'Teams that need a CRM, portal or internal system shaped around how they work',
+      'Companies with software that needs integrating, extending or modernising',
+    ],
+    work: ['narpaviproperties', 'sarancastle', 'insightconsulting'],
     description: 'Custom software, websites, applications, CRM, ERP and integrations, designed and run as your outsourced CTO. Crewmate builds the digital foundation your business runs on.',
     hero: ['Your', { t: 'outsourced', i: true }, 'CTO'],
-    lede: 'Custom software, websites, business platforms and the integrations between them: the foundation every other part of your business stands on.',
+    lede: 'Your digital infrastructure should do more than look good. We design and develop websites, applications and custom business systems that turn complex requirements into simple, reliable experiences.',
     problemTitle: 'Most businesses run on tools that were never meant to work together.',
     problemBody: 'A website here, a CRM there, a spreadsheet holding the real process together. Technology decisions get made one tool at a time, and nobody is responsible for how the pieces fit. A CTO’s job is to own that picture. We do it for you.',
     capabilities: [
@@ -242,9 +301,19 @@ export const servicePages = {
     role: 'Your outsourced CMO',
     path: '/growth',
     title: 'Growth, joined to the systems behind it',
+    seoTitle: 'Outsourced CMO, SEO & Performance Marketing | Crewmate',
+    seoKeywords: 'outsourced CMO, digital marketing agency Chennai, SEO services India, performance marketing, Meta ads, Google Ads, lead generation, marketing funnel, growth marketing, Crewmate',
+    headline: 'Turn your marketing into a real growth engine.',
+    forWho: [
+      'Businesses with a good offer but not enough qualified enquiries',
+      'Course creators, training businesses and service firms launching something new',
+      'Teams spending on ads without knowing which ones turn into sales',
+      'Brands that need a clear position before they spend more on marketing',
+    ],
+    work: ['vistatech', 'agneljohn', 'errormakesclever'],
     description: 'Brand strategy, content, SEO, performance marketing, lead generation and conversion optimisation, run as your outsourced CMO and connected to your technology.',
     hero: ['Your', { t: 'outsourced', i: true }, 'CMO'],
-    lede: 'Brand, content, search and paid marketing, built on the same systems as the rest of your business so every lead can be followed to a sale.',
+    lede: 'More visibility is good. More qualified customers are better. We bring brand strategy, content, performance marketing and conversion optimisation together to turn attention into action.',
     problemTitle: 'Marketing that can’t see sales is guessing.',
     problemBody: 'When campaigns run in one place and leads land in another, nobody knows what is working. Reports measure clicks, the business needs customers. We run growth on top of connected systems, so each decision is made from what actually happened.',
     capabilities: [
@@ -271,9 +340,19 @@ export const servicePages = {
     role: 'Your AI and automation team',
     path: '/ai-automation',
     title: 'AI agents and automation for your business',
+    seoTitle: 'AI Automation, AI Agents & WhatsApp Automation | Crewmate',
+    seoKeywords: 'AI automation company, AI agents for business, AI agent development, WhatsApp automation, chatbot development, workflow automation, business process automation, AI consulting India, Crewmate',
+    headline: 'Let your business run smarter, not harder.',
+    forWho: [
+      'Teams answering the same questions on WhatsApp and email every day',
+      'Businesses losing leads because follow-up depends on someone remembering',
+      'Owners copying data between forms, sheets and the CRM by hand',
+      'Growing teams that want to scale without adding admin headcount',
+    ],
+    work: [],
     description: 'Custom AI agents, workflow automation, WhatsApp and email automation and connected systems, built by Crewmate as your AI and automation team.',
     hero: ['Your', { t: 'AI & automation', i: true }, 'team'],
-    lede: 'Custom AI agents and automations that answer, qualify, route and follow up, so your team spends its time on the work that needs a person.',
+    lede: 'Your team’s time is too valuable to spend on repetitive work. We connect your tools, automate everyday processes and build AI-powered workflows that help your business respond faster and scale without unnecessary complexity.',
     problemTitle: 'Too much of the day goes to work a system could do.',
     problemBody: 'Copying a lead between tools. Replying to the same question for the fiftieth time. Chasing a follow-up that slipped. This is the work automation is for. We find it, build the agent or workflow, and connect it to the rest of your system.',
     capabilities: [
@@ -320,9 +399,9 @@ export const logoWall = [
   { id: 'insightconsulting', name: 'Insight Consulting' },
   { id: 'sarancastle', name: 'Saran Castle' },
   { id: 'cutscoffeestudio', name: 'Cuts Coffee Studio' },
-  { id: 'townscholar', name: 'Town Scholar' },
+  { id: 'townscholar', name: 'Town Scholar', dark: true },
   { id: 'thelearnershub', name: 'The Learners Hub' },
 ];
 
 /** Projects featured on the home page, by id from ./portfolio.js. */
-export const featuredWork = ['vistatech', 'errormakesclever', 'agneljohn', 'narpaviproperties', 'sarancastle', 'insightconsulting'];
+export const featuredWork = ['agneljohn', 'errormakesclever', 'vistatech', 'narpaviproperties', 'insightconsulting', 'cutscoffeestudio', 'hrlearnershub', 'townscholar', 'sarancastle'];

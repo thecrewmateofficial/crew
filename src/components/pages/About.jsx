@@ -11,8 +11,8 @@ export default function About() {
     <div className="e cm-about">
       <PageMeta
         path="/about"
-        title="About Crewmate | Your CTO, CMO and AI team, one crew"
-        description="Crewmate is the CTO, CMO and AI and automation team for businesses across India, working as one crew from Chennai and Trichy. Why we exist, how we work and who we work with."
+        title="About Crewmate – Your Technology & Growth Team"
+        description="Crewmate is the CTO, CMO and AI and automation team for businesses across India, working as one crew from Chennai. Why we exist, how we work and who we work with."
       />
 
       <section className="epage" data-chapter="About" aria-labelledby="cm-about-title">

@@ -1,7 +1,8 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useLead, leadClick } from '../lead/useLead';
+import { contact } from '../../data/site';
 
 export const Arrow = () => (
   <svg className="earrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -54,8 +55,28 @@ export function StartButton({ source, requirement, title, children = 'Build my b
   );
 }
 
+/** One question. The answer slides open (height animates via grid rows). */
+function FaqItem({ f, i, open, onToggle }) {
+  const id = `efaq-a-${i}`;
+  return (
+    <div className={`efaq__item${open ? ' is-open' : ''}`} data-rise>
+      <h3 className="efaq__h">
+        <button type="button" className="efaq__sum" aria-expanded={open} aria-controls={id} onClick={onToggle} data-cursor="hover">
+          <span className="efaq__n">{String(i + 1).padStart(2, '0')}</span>
+          <span className="efaq__q">{f.q}</span>
+          <i aria-hidden="true" />
+        </button>
+      </h3>
+      <div className="efaq__panel" id={id} role="region" aria-hidden={!open}>
+        <div><p>{f.a}</p></div>
+      </div>
+    </div>
+  );
+}
+
 /** Accordion FAQ that also emits FAQPage structured data. */
-export function Faq({ items, n, title }) {
+export function Faq({ items, n, title, label = 'Questions' }) {
+  const [open, setOpen] = useState(-1);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -66,19 +87,12 @@ export function Faq({ items, n, title }) {
       <Helmet><script type="application/ld+json">{JSON.stringify(schema)}</script></Helmet>
       <div className="ewrap ewrap--narrow">
         <header className="ehead">
-          <Label n={n}>Questions</Label>
+          <Label n={n}>{label}</Label>
           <h2 className="etitle" id="efaq-title" data-split>{title}</h2>
         </header>
         <div className="efaq__list">
           {items.map((f, i) => (
-            <details className="efaq__item" key={f.q} data-rise>
-              <summary>
-                <span className="efaq__n">{String(i + 1).padStart(2, '0')}</span>
-                <span className="efaq__q">{f.q}</span>
-                <i aria-hidden="true" />
-              </summary>
-              <p>{f.a}</p>
-            </details>
+            <FaqItem key={f.q} f={f} i={i} open={open === i} onToggle={() => setOpen((o) => (o === i ? -1 : i))} />
           ))}
         </div>
       </div>
@@ -105,19 +119,21 @@ export function FinalCta({ source = 'Closing section', n }) {
         ))}
       </div>
       <div className="ewrap efinal__in">
-        <Label n={n}>The invitation</Label>
+        <Label n={n}>Let’s build something better</Label>
         <Display
           id="efinal-title"
           className="edisplay--final"
-          lines={['Your business', { t: 'has a vision.', i: true }, 'Let’s build', { t: 'the systems', i: true }, 'behind it.']}
+          lines={['Your next stage', { t: 'of growth starts', i: true }, 'with the', { t: 'right crew.', i: true }]}
         />
         <p className="elede efinal__lede" data-rise>
-          Tell us where your business is going. We will show you the technology, growth and automation that gets it there.
+          Whether you need better technology, a stronger growth engine or smarter business operations, we’re ready to help
+          you make it happen. Let’s talk about what your business needs.
         </p>
         <div className="efinal__ctas" data-rise>
-          <StartButton source={source} requirement="Complete business ecosystem" className="ebtn--light">Build My Business Ecosystem</StartButton>
-          <Link to="/contact" className="elink elink--light" data-cursor="hover">Talk to Our Crew <Arrow /></Link>
+          <StartButton source={source} requirement="Complete business ecosystem" className="ebtn--light" title={<>Tell us about <em>your project.</em></>}>Tell us about your project</StartButton>
+          <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" className="elink elink--light" data-cursor="hover">WhatsApp us <Arrow /></a>
         </div>
+        <p className="efinal__sign" data-rise>One conversation could change how your business works.</p>
       </div>
     </section>
   );

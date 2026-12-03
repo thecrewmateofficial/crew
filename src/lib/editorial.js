@@ -126,8 +126,6 @@ export function useEditorial(deps = []) {
               once: true,
               onEnter: () => linesIn(lines, {
                 delay: Number(el.dataset.delay || 0),
-                // Back to natural text once in, so it reflows on resize.
-                onComplete: () => split.revert(),
               }),
             });
           });
@@ -288,9 +286,21 @@ export function useEditorial(deps = []) {
 
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', refresh);
+    /* Split lines keep their exact layout after the reveal (reverting them
+       re-flowed the text and made words jump). On a real width change the
+       text goes back to normal flow, already visible. */
+    let lastW = window.innerWidth;
+    const onResize = () => {
+      if (Math.abs(window.innerWidth - lastW) < 2) return;
+      lastW = window.innerWidth;
+      splits.forEach((s) => { s.revert(); });
+      document.querySelectorAll('[data-split]').forEach((el) => el.classList.add('is-split'));
+    };
+    window.addEventListener('resize', onResize);
     return () => {
       alive = false;
       window.removeEventListener('load', refresh);
+      window.removeEventListener('resize', onResize);
       splits.forEach((s) => s.revert());
       ctx.revert();
     };

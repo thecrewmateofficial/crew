@@ -41,9 +41,9 @@ export default function LeadModal() {
         <button type="button" className="xmodal__close" onClick={closeLead} aria-label="Close">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
         </button>
-        <p className="xmodal__eyebrow">{preset?.eyebrow || 'Free growth plan'}</p>
+        <p className="xmodal__eyebrow">{preset?.eyebrow || 'Let’s talk'}</p>
         <h2 id="xmodal-title">{preset?.title || <>Get a plan for your website, marketing <em>and automation.</em></>}</h2>
-        <p className="xmodal__lede">{preset?.lede || 'Tell us about your business. Our crew calls you with a clear plan: what to build, what to run and what it costs. Free, with no obligation.'}</p>
+        <p className="xmodal__lede">{preset?.lede || 'Tell us about your business. Our crew calls you with a clear plan: what to build, what to run and what it costs.'}</p>
         <LeadForm key={session} preset={preset} source={preset?.source || 'Popup'} autoFocus={!preset?.auto} />
       </div>
     </div>

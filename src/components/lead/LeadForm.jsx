@@ -48,7 +48,7 @@ function Field({ label, error, optional, children }) {
  * the page: the lead is saved, the team is emailed, and the visitor gets a
  * confirmation email with their request number.
  */
-export default function LeadForm({ preset, source = 'Contact page', autoFocus = false, dark = false, cta = 'Get my free growth plan' }) {
+export default function LeadForm({ preset, source = 'Contact page', autoFocus = false, dark = false, cta = 'Tell us about your project' }) {
   const [errors, setErrors] = useState({});
   const [state, setState] = useState({ phase: 'idle', leadId: '', code: '' });
   const [quick, setQuick] = useState({
@@ -157,7 +157,7 @@ export default function LeadForm({ preset, source = 'Contact page', autoFocus = 
           {state.code === 'invalid' ? 'Please check the highlighted fields.' : <>We could not send it just now. Please try again, or call us on <a href={contact.phoneHref}>{contact.phone}</a>.</>}
         </p>
       ) : (
-        <p className="xform__fine"><PiLockSimpleFill aria-hidden="true" /> Free, no obligation. Your details stay with our team.</p>
+        <p className="xform__fine"><PiLockSimpleFill aria-hidden="true" /> Your details stay with our team.</p>
       )}
     </form>
   );

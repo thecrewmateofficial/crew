@@ -5,6 +5,9 @@
  * v12.css (the network and rings).
  */
 
+import { SiGithub, SiVercel, SiJavascript, SiReact, SiPostgresql, SiHubspot, SiRazorpay, SiGoogle, SiMeta, SiInstagram, SiSlack } from 'react-icons/si';
+import { PiFlaskBold } from 'react-icons/pi';
+
 /* ---------------- Technology: code, pipeline, platform ---------------- */
 
 const CODE = [
@@ -15,11 +18,18 @@ const CODE = [
   [['f', 'analytics.track'], ['p', "('closed', lead.source)"]],
 ];
 
+const PIPE = [[SiGithub, 'Build', '38s'], [PiFlaskBold, 'Tests', '24 passed'], [SiVercel, 'Deploy', 'Production']];
+
 function TechArt() {
   return (
     <div className="cm-art cm-art--tech" role="img" aria-label="Illustration: custom software code, a build and deploy pipeline and a customer platform">
       <div className="cm-win" aria-hidden="true">
-        <div className="cm-bar"><span>platform / lead-flow.js</span></div>
+        <div className="cm-bar cm-bar--tabs">
+          <span className="cm-dots"><i /><i /><i /></span>
+          <span className="cm-tab is-on"><SiJavascript style={{ color: '#F7DF1E' }} />lead-flow.js</span>
+          <span className="cm-tab"><SiReact style={{ color: '#61DAFB' }} />Checkout.jsx</span>
+          <span className="cm-tab"><SiPostgresql style={{ color: '#7FA7D8' }} />schema.sql</span>
+        </div>
         <pre className="cm-code">
           {CODE.map((line, i) => (
             <span className="cm-code__ln" key={i} style={{ '--i': i }}>
@@ -30,12 +40,18 @@ function TechArt() {
         </pre>
       </div>
       <div className="cm-pipe" aria-hidden="true">
-        {['Build', 'Test', 'Deploy'].map((s, i) => (
-          <span key={s} style={{ '--i': i }}><i />{s}</span>
+        {PIPE.map(([I, t, d], i) => (
+          <span key={t} style={{ '--i': i }}><I className="cm-pipe__ic" /><b>{t}</b><small>{d}</small></span>
         ))}
       </div>
-      <div className="cm-chip cm-chip--a" aria-hidden="true"><i />CRM connected</div>
-      <div className="cm-chip cm-chip--b" aria-hidden="true"><i />Payments live</div>
+      <div className="cm-chip cm-toast cm-chip--a" aria-hidden="true">
+        <span className="cm-toast__ic" style={{ background: '#FF7A59' }}><SiHubspot /></span>
+        <span><b>Lead synced to CRM</b><small>HubSpot · just now</small></span>
+      </div>
+      <div className="cm-chip cm-toast cm-chip--b" aria-hidden="true">
+        <span className="cm-toast__ic" style={{ background: '#0C2451' }}><SiRazorpay /></span>
+        <span><b>Payment captured</b><small>Razorpay · UPI</small></span>
+      </div>
     </div>
   );
 }
@@ -58,9 +74,9 @@ function GrowthArt() {
           <path className="cm-draw" d="M0 78 C40 74 60 64 95 60 S150 50 185 36 250 16 300 6" pathLength="1" />
         </svg>
       </div>
-      <div className="cm-chip cm-chip--a" aria-hidden="true"><i />SEO</div>
-      <div className="cm-chip cm-chip--b" aria-hidden="true"><i />Paid</div>
-      <div className="cm-chip cm-chip--c" aria-hidden="true"><i />Content</div>
+      <div className="cm-chip cm-chip--a" aria-hidden="true"><SiGoogle />SEO</div>
+      <div className="cm-chip cm-chip--b" aria-hidden="true"><SiMeta />Paid</div>
+      <div className="cm-chip cm-chip--c" aria-hidden="true"><SiInstagram />Content</div>
     </div>
   );
 }
@@ -75,8 +91,8 @@ function IntelArt() {
         <p className="cm-node cm-node--agent" style={{ '--i': 1 }}><span className="cm-pulse" />AI agent<small>Qualifies and books</small></p>
         <p className="cm-msg cm-msg--me" style={{ '--i': 2 }}>Done. Friday 3 PM is confirmed.</p>
         <div className="cm-outs" style={{ '--i': 3 }}>
-          <span><i />Added to CRM</span>
-          <span><i />Team notified</span>
+          <span><SiHubspot style={{ color: '#FF7A59' }} />Added to CRM</span>
+          <span><SiSlack style={{ color: '#4A154B' }} />Team notified</span>
         </div>
       </div>
     </div>
