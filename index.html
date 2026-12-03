@@ -3,6 +3,13 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- Google Tag Manager (Google's standard snippet, kept as-is so Search Console can verify with it) -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-595QRTXH');</script>
+  <!-- End Google Tag Manager -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <!-- Only global tags here. Canonical, og:* and keywords are per-page and
@@ -62,18 +69,12 @@
   </style>
   <noscript><style>#ez-loader { display: none; }</style></noscript>
 
-  <!-- Analytics: Google Tag Manager (GA4 is set up inside the container) and
-       Microsoft Clarity. Only on the live domain, so previews and local
-       development never add visits to the reports. -->
+  <!-- Microsoft Clarity. Only on the live domain, so previews and local
+       development never add sessions to its reports. (GA4 runs inside the
+       Tag Manager container at the top of <head>.) -->
   <script>
     (function (w, d, h) {
       if (!/(^|\.)crewmate\.in$/.test(h)) return;
-      w.dataLayer = w.dataLayer || [];
-      w.gtag = function () { w.dataLayer.push(arguments); };
-      w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-      w.gtag('js', new Date());
-      var g = d.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-595QRTXH';
-      d.head.appendChild(g);
       w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
       var c = d.createElement('script'); c.async = true; c.src = 'https://www.clarity.ms/tag/znahndvz2i';
       d.head.appendChild(c);
