@@ -760,3 +760,25 @@
   .xhero--show .xhero__line--pre { font-size: .6em; }
   .xhero--show .xhero__lede { font-size: 1.15rem; }
 }
+
+/* ---------- [04] what we do: phone fit ---------- */
+/* Titles in the same serif as the other sections (the display serif read thin). */
+.xstory .estory__h { font-family: var(--e-serif); font-weight: 400; letter-spacing: -.03em; line-height: 1.04; }
+@media (max-width: 760px) {
+  /* Numbers and progress bars only; the slide's own label names the crew. */
+  .xstory__steps li.is-active .xstory__s { display: none; }
+  .xstory__steps li { justify-content: flex-start; }
+  /* Start under the step bar and give each scene a fixed share of the screen,
+     so the mockups never ride up over the steps or the menu. */
+  .xstory .estory__slide { align-content: start; padding-top: 7.6rem; padding-bottom: 5.6rem; gap: 1.3rem; }
+  .xstory .cs { aspect-ratio: auto; height: clamp(210px, 36svh, 330px); width: min(100%, 440px); margin-top: 0; }
+  .xstory .cs--growth { aspect-ratio: auto; margin-top: 0; }
+  .xstory .estory__visual { width: 100%; }
+  .xstory .estory__h { font-size: clamp(1.75rem, 7.4vw, 2.3rem); }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .xstory .cs { height: clamp(190px, 32svh, 260px); }
+  .xstory .estory__p { display: none; }
+}
+/* Growth's ad and chat cards are taller than the other scenes. */
+@media (max-width: 760px) { .xstory .cs--growth { height: clamp(290px, 44svh, 380px) !important; } }

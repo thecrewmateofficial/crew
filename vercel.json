@@ -4,7 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
   "rewrites": [
     {
@@ -13,10 +13,24 @@
     },
     {
       "source": "/careers/:slug",
-      "destination": "/careers"
+      "destination": "/careers.html"
+    },
+    {
+      "source": "/:path([^.]+)",
+      "destination": "/:path.html"
     }
   ],
   "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?:[^g]|g[^o]|go[^o]|goo[^g]|goog[^l]|googl[^e]).*)\\.html",
+      "destination": "/:path",
+      "permanent": true
+    },
     {
       "source": "/service",
       "destination": "/technology",
@@ -30,11 +44,6 @@
     {
       "source": "/job-opportunity/:path*",
       "destination": "/careers",
-      "permanent": true
-    },
-    {
-      "source": "/index.html",
-      "destination": "/",
       "permanent": true
     }
   ],

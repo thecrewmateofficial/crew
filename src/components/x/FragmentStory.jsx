@@ -42,6 +42,12 @@ const LAYOUTS = {
     scatter: [[24, 50], [76, 49], [22, 66], [78, 66], [26, 90], [74, 91]],
     ring: [30, 19],
   },
+  /* Phones: the stage is its own box under the text, not the whole screen. */
+  stack: {
+    core: [50, 50],
+    scatter: [[25, 12], [75, 10], [22, 46], [78, 48], [27, 88], [73, 90]],
+    ring: [30, 36],
+  },
 };
 
 /*
@@ -97,11 +103,14 @@ export default function FragmentStory() {
     let W = 0;
     let H = 0;
     let layout = LAYOUTS.wide;
+    // Phones get the two chapters as plain text with the stage below them,
+    // so no screen height can make the cards cover the words.
+    const phone = window.matchMedia('(max-width: 760px)').matches;
 
     const measure = () => {
       W = stage.clientWidth;
       H = stage.clientHeight;
-      layout = window.matchMedia('(max-width: 760px)').matches ? LAYOUTS.narrow : LAYOUTS.wide;
+      layout = phone ? LAYOUTS.stack : LAYOUTS.wide;
       if (glow) { glow.style.left = `${layout.core[0]}%`; glow.style.top = `${layout.core[1]}%`; }
     };
 
@@ -119,7 +128,7 @@ export default function FragmentStory() {
       { words: [0.55, 0.76], fadeIn: [0.5, 0.6], fadeOut: [2, 3] },
     ];
 
-    const apply = (p) => {
+    const apply = (p, stageOnly = phone) => {
       lastP = p;
       const e = smooth(0.26, 0.66, p);
       const link = smooth(0.5, 0.8, p);
@@ -152,6 +161,7 @@ export default function FragmentStory() {
       });
       el.style.setProperty('--link', link.toFixed(3));
       el.classList.toggle('is-connected', link > 0.92);
+      if (stageOnly) return;
       texts.forEach((t, k) => {
         const c = CH[k];
         const vis = smooth(c.fadeIn[0], c.fadeIn[1], p) * (1 - smooth(c.fadeOut[0], c.fadeOut[1], p));
@@ -173,6 +183,23 @@ export default function FragmentStory() {
     window.addEventListener('resize', onResize);
     [core, ...nodes].forEach((n) => { n.style.left = '0'; n.style.top = '0'; });
     measure();
+
+    if (reduced || phone) {
+      texts.forEach((t) => { t.style.opacity = ''; t.style.transform = ''; });
+      words.flat().concat(bodies.flat()).forEach((w) => { w.style.opacity = ''; });
+    }
+    if (phone && !reduced) {
+      // Cards drift in scattered and click into the ring as the stage scrolls through.
+      apply(0.15);
+      const st = ScrollTrigger.create({
+        trigger: stage,
+        start: 'top 85%',
+        end: 'bottom 75%',
+        onRefresh: (self) => { measure(); apply(0.15 + 0.72 * self.progress); },
+        onUpdate: (self) => apply(0.15 + 0.72 * self.progress),
+      });
+      return () => { window.removeEventListener('resize', onResize); st.kill(); };
+    }
 
     if (reduced) {
       apply(1);
