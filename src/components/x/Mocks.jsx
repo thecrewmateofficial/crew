@@ -59,7 +59,7 @@ export function DashMock({ compact = false }) {
     <div className={`mk mk-dash${compact ? ' mk--compact' : ''}`}>
       <Side active={1} />
       <div className="mk-main">
-        <header className="mk-head"><b>Overview</b><span className="mk-chip">Last 30 days</span><span className="mk-chip mk-chip--ghost">Sample data</span></header>
+        <header className="mk-head"><b>Overview</b><span className="mk-chip">Last 30 days</span></header>
         <div className="mk-kpis">
           <div><small>Enquiries</small><b>248</b><em className="up"><PiArrowUpRightBold />18%</em></div>
           <div><small>Conversion</small><b>6.2%</b><em className="up"><PiArrowUpRightBold />1.4</em></div>

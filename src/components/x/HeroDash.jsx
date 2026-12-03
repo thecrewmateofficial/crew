@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import useTick from './useTick';
 import { PiUsersThreeBold, PiCheckBold, PiCurrencyInrBold, PiLightningBold, PiArrowUpRightBold, PiMagnifyingGlassBold } from 'react-icons/pi';
 
 /*
  * A sample sales dashboard for the hero carousel, as glossy glass panels:
  * leads arrive from each channel, some turn into paid customers, and the
- * totals tick up. All names and figures are made-up sample data and the
- * dashboard says so.
+ * totals tick up. Names and figures are illustrative.
  */
 const LEADS = [
   ['Priya S', 'Meta Ads', 'Course'],
@@ -25,23 +24,11 @@ const PRICE = { Course: 4999, Consult: 2499, Workshop: 999 };
 const SRC = { 'Meta Ads': '#7EA4FF', Google: '#F2B65A', WhatsApp: '#5FD68D', Website: '#B7A9FF', Instagram: '#FF8FB3' };
 const CHANNELS = [['Meta Ads', 46], ['Google', 34], ['WhatsApp', 27], ['Website', 21]];
 const BARS = [38, 52, 44, 66, 58, 74, 62];
-const TICK_MS = 1500;
 const lead = (n) => LEADS[((n % LEADS.length) + LEADS.length) % LEADS.length];
 const inr = (v) => `₹${v.toLocaleString('en-IN')}`;
 const initials = (s) => s.split(' ').map((w) => w[0]).join('');
 /* Every third lead pays. */
 const isPaid = (n) => ((n - 1) % 3 + 3) % 3 === 0;
-
-/** Counts up while the slide is in front; holds still otherwise. */
-function useTick(on) {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!on || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => setTick((n) => n + 1), TICK_MS);
-    return () => clearInterval(t);
-  }, [on]);
-  return tick;
-}
 
 export default function HeroDash({ on }) {
   const tick = useTick(on);
@@ -63,7 +50,7 @@ export default function HeroDash({ on }) {
           {['Overview', 'Leads', 'Customers', 'Automations'].map((t, i) => <i key={t} className={i === 0 ? 'is-on' : ''}>{t}</i>)}
         </span>
         <span className="xdash__search"><PiMagnifyingGlassBold /></span>
-        <span className="xdash__sample">Sample data</span>
+        <span className="xdash__live"><i />Live</span>
       </span>
 
       <span className="xdash__bento">

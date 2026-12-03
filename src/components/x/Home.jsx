@@ -15,6 +15,7 @@ import { Ico } from './icons';
 import TrustedBy from './TrustedBy';
 import { ScreenDrift } from './Products';
 import HeroDash, { DashPhone } from './HeroDash';
+import HeroAgent, { AgentPhone } from './HeroAgent';
 
 /* Around the "( 03 )" introduction. */
 const TRAIL_TWO = [
@@ -37,18 +38,18 @@ const FOUNDERS = [
   { img: '/people/thumb/navin.jpg', name: 'Navin', brand: 'HR Learners Hub', did: 'Programme site' },
 ];
 
-/* The hero showcase: two live client sites and a sample sales dashboard. */
+/* The hero showcase: a live client site, a sales dashboard and the AI Agent app. */
 const CREW_TAG = { CTO: ['#3B82F6', PiCodeBold], CMO: ['#E8467C', PiMegaphoneBold], AI: ['#A3A814', PiRobotBold] };
 const HERO_SLIDES = [
   { key: 'site-a', video: 'agneljohn', phone: 'agneljohn', tint: '#D9C7A0' },
-  { key: 'dash', url: 'dashboard · sample data', dash: true, ms: 8000, tint: '#9EA3AD' },
-  { key: 'vistatech', url: 'analyst.vistatech.org', video: 'vistatech', phone: 'vistatech', tint: '#8FB8FF' },
+  { key: 'dash', url: 'Sales dashboard', dash: true, ms: 8000, tint: '#9EA3AD' },
+  { key: 'agent', url: 'AI Agent', agent: true, ms: 9000, tint: '#7FD9A6' },
 ];
 const SLIDE_MS = 5600;
 const POS = ['c', 'r', 'l'];
 
 /**
- * Two live client sites and a sample dashboard on a glossy 3D carousel: the
+ * A live client site, a sales dashboard and the AI Agent on a glossy 3D carousel: the
  * current one large in the middle with its phone view in front, the other
  * two angled behind. It turns every few seconds, pauses on hover and off
  * screen, and clicking a side screen brings it to the front.
@@ -94,8 +95,10 @@ function Showcase() {
             <figure key={s.key} className="xcar__slide" data-pos={pos} aria-hidden={pos !== 'c'} onClick={() => setActive(i)}>
               <span className="xcar__win">
                 <span className="xcar__bar"><i /><i /><i /><em className={s.url ? '' : 'is-blank'}>{s.url || <span className="xcar__lock" />}</em></span>
-                <span className={`xcar__screen${s.dash ? ' xcar__screen--dash' : ''}`}>
-                  {s.dash ? <HeroDash on={pos === 'c' && seen} /> : <LoopVideo name={s.video} eager={i === 0} lite />}
+                <span className={`xcar__screen${s.video ? '' : ' xcar__screen--dash'}`}>
+                  {s.dash && <HeroDash on={pos === 'c' && seen} />}
+                  {s.agent && <HeroAgent on={pos === 'c' && seen} />}
+                  {s.video && <LoopVideo name={s.video} eager={i === 0} lite />}
                 </span>
                 <span className="xcar__gloss" />
                 <span className="xcar__shade" />
@@ -108,9 +111,11 @@ function Showcase() {
       {/* Flat overlay, outside the 3D stage, so it always draws cleanly over the videos. */}
       <div className="xcar__over">
         {HERO_SLIDES.map((s, i) => (
-          <span key={s.key} className={`xcar__phone${s.dash ? ' xcar__phone--dash' : ''}${i === active ? ' is-on' : ''}`} aria-hidden="true">
+          <span key={s.key} className={`xcar__phone${s.dash ? ' xcar__phone--dash' : ''}${s.agent ? ' xcar__phone--agent' : ''}${i === active ? ' is-on' : ''}`} aria-hidden="true">
             <span className="xcar__island" />
-            {s.dash ? <DashPhone on={i === active && seen} /> : <LoopVideo name={s.phone} kind="m" lite />}
+            {s.dash && <DashPhone on={i === active && seen} />}
+            {s.agent && <AgentPhone on={i === active && seen} />}
+            {s.video && <LoopVideo name={s.phone} kind="m" lite />}
             <span className="xcar__gloss" />
           </span>
         ))}

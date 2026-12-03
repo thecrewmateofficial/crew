@@ -120,12 +120,6 @@ export default function Pookie() {
             <p>Influencer marketing carried the quiz and the offer to young audiences, and a short window did the rest. FOMO turned curiosity into sign-ups, and every share kept the brand in front of new people.</p>
           </div>
         </div>
-        <div className="ewrap cm-pookie__browser" data-rise>
-          <div className="cm-reel__frame">
-            <span className="cm-reel__chrome" aria-hidden="true"><em>pookiecouple.com</em></span>
-            <img src="/campaigns/pookie/desktop.jpg" alt="Pookie Couple homepage on desktop: Pookie Love Quiz, create a personalised love quiz for your special someone" width="1440" height="900" loading="lazy" decoding="async" />
-          </div>
-        </div>
       </section>
 
       <section className="esec" data-chapter="One crew" aria-labelledby="cm-pk-5">

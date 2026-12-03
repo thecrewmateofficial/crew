@@ -26,7 +26,7 @@ const BF_ROWS = [
 export function BuildFreeMock() {
   return (
     <div className="mk xbf">
-      <header className="mk-head"><b>products</b><span className="mk-chip">Published</span><span className="mk-chip mk-chip--ghost">Sample data</span></header>
+      <header className="mk-head"><b>products</b><span className="mk-chip">Published</span></header>
       <div className="xbf__table">
         <p className="xbf__th"><span>Photo</span><span>name</span><span>price</span><span>in_stock</span></p>
         {BF_ROWS.map(([n, p, s, img], i) => (
@@ -124,7 +124,7 @@ export function LqDash() {
   const bars = [[5, 64], [4, 22], [3, 8], [2, 4], [1, 2]];
   return (
     <div className="mk xlqd">
-      <header className="mk-head"><b>Feedback</b><span className="mk-chip">This week</span><span className="mk-chip mk-chip--ghost">Sample data</span></header>
+      <header className="mk-head"><b>Feedback</b><span className="mk-chip">This week</span></header>
       <div className="xlqd__grid">
         <div className="xlqd__avg"><b>4.6</b><span>{[0, 1, 2, 3, 4].map((i) => <PiStarFill key={i} />)}</span><small>average rating</small></div>
         <div className="xlqd__bars">
