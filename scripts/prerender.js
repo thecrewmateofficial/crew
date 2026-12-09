@@ -21,12 +21,19 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 import { posts, guides } from '../src/data/blog.js';
 import { SITE_URL } from '../src/data/site.js';
 import { jobs } from '../src/data/careers.js';
+import { markets } from '../src/data/markets.js';
+import { solutions } from '../src/data/solutions.js';
+import { industries } from '../src/data/industries.js';
 const ROUTES = [
   '/', '/technology', '/growth', '/ai-automation', '/work', '/products', '/about', '/contact', '/terms',
   '/careers', '/blog', '/campaigns/pookie-couple',
+  '/locations', '/solutions', '/industries',
   ...posts.map((p) => `/work/${p.slug}`),
   ...guides.map((p) => `/blog/${p.slug}`),
   ...jobs.map((j) => `/careers/${j.slug}`),
+  ...markets.map((m) => `/locations/${m.slug}`),
+  ...solutions.map((s) => `/solutions/${s.slug}`),
+  ...industries.map((i) => `/industries/${i.slug}`),
 ];
 
 /**
@@ -64,6 +71,9 @@ const PAGE_SRC = [
   [/^\/campaigns\/pookie-couple$/, 'src/components/pages/Pookie.jsx'],
   [/^\/careers/, 'src/components/pages/Careers.jsx'],
   [/^\/blog$/, 'src/components/pages/Insights.jsx'],
+  [/^\/(locations|solutions|industries)$/, 'src/components/pages/HubPage.jsx'],
+  [/^\/locations\/.+/, 'src/components/pages/MarketPage.jsx'],
+  [/^\/(solutions|industries)\/.+/, 'src/components/pages/OfferPage.jsx'],
   [/^\/about$/, 'src/components/pages/About.jsx'],
   [/^\/contact$/, 'src/components/contact/Contact.jsx'],
   [/^\/terms$/, 'src/components/footAlt/Terms.jsx'],
@@ -146,7 +156,20 @@ console.log(`\nPrerendered ${written} routes.`);
 
 // The sitemap comes from the same list, so a new page can never be left out.
 const today = new Date().toISOString().slice(0, 10);
-const priority = (r) => (r === '/' ? '1.0' : r.split('/').length > 2 ? '0.6' : '0.8');
+/*
+ * Sitemap priority is a hint about relative importance within this site, not a
+ * ranking lever. The hubs and the pages that bring work (locations, solutions,
+ * industries) rank above blog posts and job adverts, because that is the order
+ * we would want a crawler to spend its budget in.
+ */
+const priority = (r) => {
+  if (r === '/') return '1.0';
+  if (/^\/(technology|growth|ai-automation|work|locations|solutions|industries|contact)$/.test(r)) return '0.9';
+  if (/^\/(locations|solutions|industries)\//.test(r)) return '0.8';
+  if (/^\/work\//.test(r)) return '0.7';
+  if (r.split('/').length > 2) return '0.5';
+  return '0.6';
+};
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${ROUTES.map((r) => `  <url>

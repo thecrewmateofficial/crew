@@ -77,7 +77,17 @@
 
 @media (max-width: 760px) {
   .xorb { height: 220svh; }
-  .xorb__stage { --S: min(106vw, 70svh); }
+  /*
+   * Keep the orbit as wide as the screen allows. An app tile only reaches
+   * 16px past its ring, so the rings themselves can run close to the edge;
+   * it was the ring-name labels, far wider, that were being sliced off. They
+   * ride the same rings at two thirds of the radius instead, which leaves the
+   * orbit big and puts every label back on screen.
+   */
+  .xorb__stage { --S: min(96vw, 72svh); }
+  /* Only the outermost ring's label runs off; the inner two ride their own
+     ring, where they belong, and pulling them in would crowd the centre. */
+  .xorb__ring--ai .xorb__slot--tag { transform: rotate(var(--a)) translateX(calc(var(--S) * var(--r) * .8)) rotate(calc(var(--a) * -1)); }
   .xorb__sys { --tilt: calc(60deg - var(--join) * 8deg); }
   .xorb__app em { display: none; }
   .xorb__tile { width: 32px; height: 32px; font-size: 16px; border-radius: 9px; }
@@ -236,7 +246,7 @@
 /* ---------- selected work: three projects ---------- */
 .cm-reel--three .cm-reel__item--3 { grid-column: 3 / 11; }
 .cm-reel__frame > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #fff; }
-.cm-reel__phone > img { display: block; width: 100%; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; border-radius: 11px; }
+.cm-reel__phone > img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; border-radius: 11px; }
 
 /* ---------- hero showcase v2: phones on the sides ---------- */
 .xshow__stage { height: clamp(300px, 39vw, 560px); }

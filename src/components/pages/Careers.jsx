@@ -46,7 +46,7 @@ export function Careers() {
       <PageMeta
         path="/careers"
         title="Careers at Crewmate | Join the crew in Chennai"
-        description="Open roles at Crewmate in technology, design, content and sales. Build and run real products and campaigns for businesses across India, with the team in Chennai."
+        description="Open roles at Crewmate in technology, design, content and sales. Build real products and campaigns for clients in India and abroad, from Chennai."
         socialTitle="Careers at Crewmate"
       />
       <section className="epage epage--careers" data-chapter="Careers" aria-labelledby="cm-careers-title">
@@ -118,7 +118,9 @@ export function Careers() {
                 <li key={t} data-rise style={{ '--i': i }}><span>( {String(i + 1).padStart(2, '0')} )</span><b>{t}</b><p>{b}</p></li>
               ))}
             </ul>
-            <p className="cm-open__mail" data-rise>Prefer email? Send your CV to <a href={`mailto:${contact.email}?subject=${encodeURIComponent('Open application')}`} className="elink">{contact.email}</a></p>
+            {contact.email
+              ? <p className="cm-open__mail" data-rise>Prefer email? Send your CV to <a href={`mailto:${contact.email}?subject=${encodeURIComponent('Open application')}`} className="elink">{contact.email}</a></p>
+              : <p className="cm-open__mail" data-rise>Rather talk first? <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" className="elink">Message us on WhatsApp</a></p>}
           </div>
           <div className="cm-apply" data-rise>
             <ApplyForm role={OPEN_APPLICATION} />
@@ -301,7 +303,11 @@ export function ApplyForm({ role }) {
       </button>
       {state.s === 'error' && (
         <p className="xf__error" role="alert">
-          {state.code === 'invalid' ? 'Please check the highlighted fields.' : <>We could not send it just now. Please try again, or email your CV to <a href={`mailto:${contact.email}?subject=${encodeURIComponent(`Application: ${role}`)}`}>{contact.email}</a>.</>}
+          {state.code === 'invalid'
+            ? 'Please check the highlighted fields.'
+            : contact.email
+              ? <>We could not send it just now. Please try again, or email your CV to <a href={`mailto:${contact.email}?subject=${encodeURIComponent(`Application: ${role}`)}`}>{contact.email}</a>.</>
+              : <>We could not send it just now. Please try again, or <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer">send it over WhatsApp</a>.</>}
         </p>
       )}
       <p className="xform__fine">We use your details only to consider you for roles at Crewmate.</p>

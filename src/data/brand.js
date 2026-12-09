@@ -272,7 +272,7 @@ export const servicePages = {
       'Companies with software that needs integrating, extending or modernising',
     ],
     work: ['narpaviproperties', 'sarancastle', 'insightconsulting'],
-    description: 'Custom software, websites, applications, CRM, ERP and integrations, designed and run as your outsourced CTO. Crewmate builds the digital foundation your business runs on.',
+    description: 'Custom software, websites, applications, CRM, ERP and integrations, designed and run as your outsourced CTO. The foundation your business runs on.',
     hero: ['Your', { t: 'outsourced', i: true }, 'CTO'],
     lede: 'Your digital infrastructure should do more than look good. We design and develop websites, applications and custom business systems that turn complex requirements into simple, reliable experiences.',
     problemTitle: 'Most businesses run on tools that were never meant to work together.',
@@ -400,8 +400,15 @@ export const logoWall = [
   { id: 'sarancastle', name: 'Saran Castle' },
   { id: 'cutscoffeestudio', name: 'Cuts Coffee Studio' },
   { id: 'townscholar', name: 'Town Scholar', dark: true },
-  { id: 'thelearnershub', name: 'The Learners Hub' },
+  { id: 'hrlearnershub', name: 'HR Learners Hub' },
 ];
+
+/**
+ * Project id -> its logo in /public/logos, or null when we have no logo file
+ * for that client, so the markup can skip the <img> instead of rendering a
+ * broken one. `logoWall` is the list of logos we actually hold.
+ */
+export const logoSrc = (id) => (logoWall.some((l) => l.id === id) ? `/logos/${id}.webp` : null);
 
 /** Projects featured on the home page, by id from ./portfolio.js. */
 export const featuredWork = ['agneljohn', 'errormakesclever', 'vistatech', 'narpaviproperties', 'insightconsulting', 'cutscoffeestudio', 'hrlearnershub', 'townscholar', 'sarancastle'];

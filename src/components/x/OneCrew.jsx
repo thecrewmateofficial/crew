@@ -57,9 +57,9 @@ export default function OneCrew() {
       <div className="xorb__pin">
         <header className="xorb__head ewrap ecenter">
           <Label n="05">One crew</Label>
-          <h2 className="etitle etitle--xl" id="xorb-title" data-split>Three crews, <em>one orbit.</em></h2>
+          <h2 className="etitle etitle--xl" id="xorb-title" data-split>Your entire business. <em>One crew.</em></h2>
           <p className="xorb__cap">
-            <span className="xorb__cap-a">Most businesses run their website, marketing and automation with three teams that never meet.</span>
+            <span className="xorb__cap-a">From building your digital infrastructure to accelerating your growth, everything works together.</span>
             <span className="xorb__cap-b">With Crewmate they turn around one centre: your business.</span>
           </p>
         </header>
@@ -71,7 +71,7 @@ export default function OneCrew() {
                 <span className="xorb__line" />
                 <div className="xorb__spin">
                   {[[null, null, ring.name], ...ring.apps].map(([Icon, color, label], i, all) => (
-                    <span key={label} className="xorb__slot" style={{ '--a': `${(360 / all.length) * i + k * 22}deg` }}>
+                    <span key={label} className={`xorb__slot${Icon ? '' : ' xorb__slot--tag'}`} style={{ '--a': `${(360 / all.length) * i + k * 22}deg` }}>
                       <span className="xorb__unspin">
                         <span className="xorb__face">
                           {Icon ? (

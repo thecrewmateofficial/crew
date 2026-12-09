@@ -21,7 +21,7 @@
  *   POST /api/admin/delete             { table: "leads"|"applications"|"jobs", ids: [...] }  permanent
  */
 import { json, safeEqual } from '../../_lib/util.js';
-import { verifyPassword, makeSession, readSession, sessionCookie, tooManyFails, recordLogin } from '../../_lib/auth.js';
+import { verifyPassword, makeSession, readSession, sessionCookie, tooManyFails, recordLogin, isAdminEmail } from '../../_lib/auth.js';
 import { getCv, deleteCv } from '../../_lib/cvstore.js';
 
 const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Proposal sent', 'Won', 'Lost'];
@@ -87,7 +87,7 @@ async function login(request, env) {
   const body = await readJson(request);
   const email = String(body?.email || '').trim().toLowerCase();
   const password = String(body?.password || '');
-  const emailOk = safeEqual(email, String(env.ADMIN_EMAIL).trim().toLowerCase());
+  const emailOk = isAdminEmail(env, email);
   // Always run the slow hash, so a wrong email takes as long as a wrong password.
   const passOk = await verifyPassword(password, env.ADMIN_PASSWORD_HASH);
   const ok = emailOk && passOk && password.length > 0;
@@ -109,7 +109,16 @@ export async function onRequest({ request, env, params }) {
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   const viaToken = Boolean(env.ADMIN_TOKEN && token && safeEqual(token, env.ADMIN_TOKEN));
   const user = viaToken ? 'token' : await readSession(env, request);
-  if (!user) return json({ ok: false, code: 'unauthorised' }, 401);
+  if (!user) {
+    // A wrong bearer token is a failed sign-in too. Without this the token is
+    // the one credential here that can be guessed at an unlimited rate.
+    if (token) {
+      const ip = request.headers.get('cf-connecting-ip') || 'local';
+      if (await tooManyFails(env, ip)) return json({ ok: false, code: 'too_many_attempts' }, 429);
+      await recordLogin(env, ip, false);
+    }
+    return json({ ok: false, code: 'unauthorised' }, 401);
+  }
 
   // Changes from the browser must come from the dashboard itself.
   if (method === 'POST' && !viaToken && request.headers.get('x-crewmate-admin') !== '1') return json({ ok: false, code: 'forbidden' }, 403);

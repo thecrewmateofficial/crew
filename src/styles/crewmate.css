@@ -157,25 +157,56 @@ html:not(.e-js) .cm-draw { stroke-dashoffset: 0; }
 .cm-frag.is-static .cm-frag__t { grid-area: auto; opacity: 1; transform: none; pointer-events: auto; }
 .cm-frag.is-static .cm-frag__stage { position: relative; inset: auto; height: min(78svh, 620px); width: min(1100px, 100%); margin-inline: auto; }
 
+/*
+ * Under 1024px: no orbit. A ring of six cards around a core needs more width
+ * than that, so the cards landed on each other and on the core, with the
+ * rings and wires crossing the lot; measured, the ring only clears the
+ * viewport from 1024px up. Below it the stage is a plain grid with the
+ * business above it, already connected, so every card is readable and nothing
+ * overlaps. FragmentStory skips its scroll work at these widths too, which is
+ * why the inline left/top it renders can be ignored here.
+ */
+@media (max-width: 1023px) {
+  .cm-frag.is-static .cm-frag__stage {
+    position: relative; inset: auto; width: 100%; height: auto; overflow: visible;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem;
+  }
+  /* The rings, wires and glow only mean something around a centre point. */
+  .cm-frag__links, .cm-frag__glow { display: none; }
+
+  .cm-frag__core {
+    position: static; grid-column: 1 / -1; justify-self: center;
+    width: 152px; transform: none !important; margin: .4rem 0 2.4rem;
+  }
+  .cm-frag__node { position: static; transform: none !important; display: grid; }
+  .cm-frag__card { width: 100%; height: 100%; align-content: start; }
+}
+/* Tablets have the room for all six side by side under the business. */
+@media (min-width: 620px) and (max-width: 1023px) {
+  .cm-frag.is-static .cm-frag__stage { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .cm-frag__core { width: 172px; margin-bottom: 2.8rem; }
+}
+
 @media (max-width: 760px) {
   .cm-frag__text { top: clamp(5.5rem, 12svh, 7rem); transform: none; width: calc(100% - 2 * var(--e-gutter)); }
   .cm-frag .etitle--xl { font-size: clamp(1.7rem, 7.4vw, 2.3rem); }
   .cm-frag .elede { font-size: .98rem; margin-top: .8rem !important; }
-  .cm-frag__card { width: 8.6rem; gap: .45rem; padding: .6rem .65rem .55rem; border-radius: 13px; }
-  .cm-frag__top { gap: .45rem; }
-  .cm-frag__ico { width: 1.7rem; height: 1.7rem; border-radius: 8px; font-size: .9rem; }
-  .cm-frag__label { font-size: .68rem; line-height: 1.15; }
-  .cm-frag__note, .cm-frag__status em { display: none !important; }
-  .cm-frag__foot { padding-top: .45rem; }
+  .cm-frag.is-static .cm-frag__text { top: auto; text-align: left; gap: 2.4rem; }
+  .cm-frag.is-static .cm-frag__pin { padding: 4rem var(--e-gutter) 6rem; gap: 2rem; }
+  /* Two chapters stacked need a seam, or they read as one long column. */
+  .cm-frag.is-static .cm-frag__t + .cm-frag__t { padding-top: 2.4rem; border-top: 1px solid rgba(18, 17, 14, .12); }
+  .cm-frag__cta { display: inline-flex; align-items: center; min-height: 44px; }
+  .cm-frag__avatar { width: 2.3rem; height: 2.3rem; font-size: 1.05rem; }
+  .cm-frag__who b { font-size: .82rem; }
+  .cm-frag__who small { max-width: 6.4rem; font-size: .5rem; }
+  .cm-frag__card { gap: .5rem; padding: .7rem .75rem .6rem; border-radius: 14px; }
+  .cm-frag__top { gap: .5rem; }
+  .cm-frag__ico { width: 1.8rem; height: 1.8rem; border-radius: 9px; font-size: .95rem; }
+  .cm-frag__label { font-size: .74rem; line-height: 1.15; }
+  .cm-frag__note small { font-size: .7rem; line-height: 1.35; }
+  .cm-frag__foot { padding-top: .5rem; }
   .cm-frag__tools { gap: 3px; }
-  .cm-frag__tools span { width: 1.1rem; height: 1.1rem; border-radius: 5px; font-size: .6rem; }
-  .cm-frag__core { width: 100px; }
-  .cm-frag__avatar { width: 2.1rem; height: 2.1rem; font-size: 1rem; }
-  .cm-frag__who b { font-size: .78rem; }
-  .cm-frag__who small { display: none; }
-  .cm-frag.is-static .cm-frag__text { top: auto; text-align: left; gap: 3.2rem; }
-  .cm-frag.is-static .cm-frag__pin { padding: 4.5rem var(--e-gutter) 3.5rem; gap: 1.5rem; }
-  .cm-frag.is-static .cm-frag__stage { height: clamp(440px, 128vw, 560px); width: 100%; }
+  .cm-frag__tools span { width: 1.15rem; height: 1.15rem; border-radius: 5px; font-size: .62rem; }
 }
 
 /* ---------- chapter 03 ---------- */
@@ -375,9 +406,9 @@ html:not(.e-js) .cm-draw { stroke-dashoffset: 0; }
 .eriver__card--web { width: clamp(280px, 34vw, 600px); }
 .eriver__card--phone { width: clamp(118px, 12vw, 210px); }
 .eriver__frame { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(18, 17, 14, .1), 0 40px 70px -44px rgba(18, 17, 14, .55); --u: 1.6px; }
-.eriver__card--web img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.eriver__card--web img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 .eriver__card--phone .eriver__frame { border-radius: 22px; border: 5px solid var(--e-ink); background: var(--e-ink); }
-.eriver__card--phone img { display: block; width: 100%; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; border-radius: 16px; }
+.eriver__card--phone img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; border-radius: 16px; }
 .eriver__card figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; padding-top: .9rem; }
 .eriver__card figcaption b { font: 400 clamp(1.05rem, 1.35vw, 1.35rem)/1.1 var(--e-serif); letter-spacing: -.01em; }
 .eriver__card figcaption small { font: 500 .64rem/1.3 var(--e-sans); letter-spacing: .13em; text-transform: uppercase; color: var(--e-ink-3); }
@@ -623,7 +654,7 @@ html:not(.e-js) .cm-draw { stroke-dashoffset: 0; }
 .cs-ig__who b { font-weight: 600; }
 .cs-ig__who small { font-size: 10.5px; color: #555; }
 .cs-ig__more { margin-left: auto; width: 16px; height: 16px; }
-.cs-ig__img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #F7E1E8; }
+.cs-ig__img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #F7E1E8; }
 .cs-ig__cta { display: flex; align-items: center; justify-content: space-between; padding: 9px 11px; background: #0095F6; color: #fff; font-size: 12px; font-weight: 600; }
 .cs-ig__cta svg { width: 12px; height: 12px; }
 .cs-ig__acts { display: flex; gap: 12px; padding: 9px 11px 11px; }
@@ -643,7 +674,7 @@ html:not(.e-js) .cm-draw { stroke-dashoffset: 0; }
 .cs-wa__chat { display: grid; gap: 7px; padding: 10px 10px 12px; background: #EFEAE2 radial-gradient(rgba(0, 0, 0, .05) 1px, transparent 1.2px) 0 0 / 12px 12px; }
 .cs-wa__msg { justify-self: start; width: 88%; padding: 4px 4px 0; border-radius: 0 9px 9px 9px; background: #fff; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); }
 .cs-wa__link { display: grid; overflow: hidden; border-radius: 6px; background: #F0F2F5; }
-.cs-wa__link img { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; object-position: top; background: #FDEFF4; }
+.cs-wa__link img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; object-position: top; background: #FDEFF4; }
 .cs-wa__link b { padding: 6px 8px 0; font-size: 11px; font-weight: 600; color: #111B21; }
 .cs-wa__link small { padding: 1px 8px 7px; font-size: 10px; color: #667781; }
 .cs-wa__msg p { padding: 6px 5px 4px; font-size: 11.5px; line-height: 1.4; color: #111B21; }
@@ -835,7 +866,154 @@ html:not(.e-js) .cm-draw { stroke-dashoffset: 0; }
 .cm-frag:not(.is-static) .cm-frag__who { transition: none; }
 .cm-frag:not(.is-static) .cm-frag__who--owner { opacity: calc(1 - var(--link, 0)); }
 .cm-frag:not(.is-static) .cm-frag__who--biz { opacity: var(--link, 0); }
+/* The business at the centre wears the Crewmate mark, not a stock glyph. */
+.cm-frag__avatar--mark .brand__mark { height: 1.15em; width: auto; color: inherit; }
 @media (max-width: 760px) {
-  .cm-frag .cm-frag__status .cm-frag__bad, .cm-frag .cm-frag__status .cm-frag__good { font-size: 0; gap: 0; }
+  .cm-frag .cm-frag__status .cm-frag__bad, .cm-frag .cm-frag__status .cm-frag__good { font-size: .5rem; gap: .28rem; letter-spacing: .08em; }
   .cm-frag .cm-frag__status svg { font-size: .72rem; }
 }
+
+/* ───────────────────────── SEO ecosystem: locations, solutions, industries ──
+ * The hub pages (/locations, /solutions, /industries), the market pages and
+ * the shared offer layout. Everything here reuses the existing page furniture
+ * — .esec, .ecap, .cm-other, .xfor__list — so these pages inherit the site's
+ * rhythm instead of inventing a second one; what follows is only the few
+ * pieces those pages add.
+ */
+
+/* The line above a market page's H1: "We already work here". It states our
+   footing in that market before the headline makes a claim. */
+.cm-market__flag {
+  margin: 0 0 1.1rem;
+  font: 500 .7rem/1 var(--e-sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--e-ink-3);
+}
+.cm-market__flag::before { content: '— '; }
+
+/* Cross-links to other markets. Deliberately a plain list of links rather
+   than cards: it is navigation between siblings, not another offer. */
+.cm-places { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+.cm-places__lead {
+  margin: 0 0 1rem;
+  font: 500 .7rem/1 var(--e-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--e-ink-3);
+}
+.cm-places__list { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem .55rem; }
+.cm-places__list li { display: block; }
+.cm-places__list a {
+  display: inline-block;
+  padding: .5rem .95rem;
+  border: 1px solid var(--e-line);
+  border-radius: 999px;
+  color: var(--e-ink-2);
+  font: 500 .82rem/1.2 var(--e-sans);
+  text-decoration: none;
+  transition: background-color .3s, color .3s, border-color .3s;
+}
+.cm-places__list a:hover { background: var(--e-ink); border-color: var(--e-ink); color: var(--e-cream); }
+
+/* Hub grids. Markets are short labels, so they tile small; solutions and
+   industries carry a sentence each and need the wider cell. */
+.cm-hub__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.cm-hub__grid--wide { grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.cm-hub__card {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+  min-height: 9.5rem;
+  padding: 1.4rem;
+  border: 1px solid var(--e-line);
+  color: var(--e-ink);
+  text-decoration: none;
+  transition: background-color .35s, color .35s, border-color .35s;
+}
+.cm-hub__card--wide { min-height: 13rem; padding: 1.6rem; }
+.cm-hub__card:hover { background: var(--e-ink); border-color: var(--e-ink); color: var(--e-cream); }
+.cm-hub__n { font: 500 .7rem/1 var(--e-sans); letter-spacing: .1em; color: var(--e-ink-3); }
+.cm-hub__card:hover .cm-hub__n { color: rgba(255, 252, 248, .55); }
+.cm-hub__card b { font-weight: 400; font-size: clamp(1.35rem, 2.2vw, 1.75rem); letter-spacing: -.02em; }
+/* Sentence case on purpose: these hold a real sentence, not a label. */
+.cm-hub__card small { font: 400 .88rem/1.45 var(--e-serif); color: var(--e-ink-2); }
+.cm-hub__card:hover small { color: rgba(255, 252, 248, .72); }
+.cm-hub__go {
+  display: inline-flex; align-items: center; gap: .5rem;
+  margin-top: auto; padding-top: 1.2rem;
+  font: 500 .68rem/1 var(--e-sans); letter-spacing: .14em; text-transform: uppercase;
+}
+.cm-hub__card:hover .cm-hub__go { color: var(--e-lime); }
+
+/* The related-pages cards carry a sentence where .cm-other normally carries a
+   role in capitals, so this one undoes the uppercase treatment. */
+.cm-offer .cm-other small,
+.cm-market .cm-other small {
+  font: 400 .88rem/1.45 var(--e-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: .78;
+}
+
+/* A market page has three reasons-to-choose, not six, so they want thirds. */
+.ecaps__list--three { grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 900px) { .ecaps__list--three { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+  .ecaps__list--three { grid-template-columns: 1fr; }
+  .cm-hub__grid { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .cm-hub__grid--wide { grid-template-columns: 1fr; }
+  .cm-hub__card { min-height: 0; padding: 1.1rem; }
+  .cm-hub__card--wide { min-height: 0; padding: 1.3rem; }
+  .cm-hub__card b { font-size: 1.25rem; }
+  .cm-hub__go { padding-top: .9rem; }
+  /* Pills stay comfortably tappable on a phone. */
+  .cm-places__list a { padding: .6rem 1rem; }
+}
+
+/* Every market, in the foot of every page. Small, quiet and crawlable: this
+   band exists so no location page is ever more than one hop from anywhere. */
+.efoot__places-head {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--e-line);
+}
+.efoot__places-lead { margin: 0; font-size: 1.1rem; }
+.efoot__places-lead b { font-weight: 400; }
+.efoot__places-sub {
+  max-width: 44rem;
+  margin: .5rem 0 0;
+  color: var(--e-ink-3);
+  font-size: .95rem;
+  line-height: 1.5;
+}
+.efoot__places {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.8rem;
+  margin-top: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+.efoot__places p {
+  margin: 0 0 .8rem;
+  font: 500 .64rem/1 var(--e-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--e-ink-3);
+}
+.efoot__places ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.efoot__places a {
+  display: block;
+  color: var(--e-ink-2);
+  font: 400 .92rem/1.3 var(--e-serif);
+  text-decoration: none;
+  transition: color .25s;
+}
+.efoot__places a:hover { color: var(--e-ink); }
+@media (max-width: 1100px) { .efoot__places { grid-template-columns: repeat(3, 1fr); gap: 1.6rem; } }
+@media (max-width: 640px) { .efoot__places { grid-template-columns: 1fr 1fr; gap: 1.4rem; } }

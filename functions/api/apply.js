@@ -9,7 +9,7 @@ import { validateApplication, checkResume, RESUME_TYPES, RESUME_MAX_BYTES } from
 import { makeId, istStamp, isAllowedOrigin } from '../../server/enquiry.js';
 import { jobs as builtInJobs } from '../../src/data/careers.js';
 import { json, allowedHosts, rowsHtml, escapeHtml, toBase64 } from '../_lib/util.js';
-import { sendMail, teamInbox, replyAddress, visitorMailHtml } from '../_lib/mail.js';
+import { sendMail, careersInbox, replyAddress, visitorMailHtml } from '../_lib/mail.js';
 import { putCv } from '../_lib/cvstore.js';
 
 async function openRoles(env) {
@@ -62,8 +62,7 @@ export async function onRequestPost(context) {
 
   context.waitUntil(Promise.all([
     sendMail(env, {
-      to: String(env.CAREERS_TO || '').split(',').map((s) => s.trim()).filter(Boolean).length
-        ? String(env.CAREERS_TO).split(',').map((s) => s.trim()) : teamInbox(env),
+      to: careersInbox(env),
       replyTo: values.email,
       subject: `Application ${id}: ${values.role}, ${values.name}`,
       html: `<h2 style="font:600 18px sans-serif">New application: ${escapeHtml(values.role)}</h2>${rowsHtml([

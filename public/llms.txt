@@ -2,15 +2,66 @@
 
 > Crewmate (crewmate.in) is an outsourced technology, growth and AI team based in Chennai, India. It works as a business's outsourced CTO, outsourced CMO and AI and automation team, building and running the website, software, marketing and automation as one connected crew. Tagline: "Your Business. Our Crew."
 
-Crewmate works with founders, small and growing businesses, course creators, consultants and agencies across India. One team plans, builds and runs everything, so the website, CRM, campaigns and automations are connected instead of split across separate vendors.
+Crewmate works with founders, small and growing businesses, course creators, consultants and agencies. One team plans, builds and runs everything, so the website, CRM, campaigns and automations are connected instead of split across separate vendors.
 
-Contact: team@crewmate.in · +91 91501 72615 (WhatsApp) · Chennai, Tamil Nadu, India
+Crewmate is based in Chennai and works internationally. It has clients in India, Singapore and the United Arab Emirates, and serves businesses and agencies across the Middle East, Southeast Asia, Australia, the United Kingdom, Europe and North America. There are no overseas offices: delivery is remote from Chennai, with a fixed daily overlap window set to the client's time zone.
+
+Contact: +91 91501 72615 (WhatsApp) · https://crewmate.in/contact · Chennai, Tamil Nadu, India
 
 ## Services
 
 - [Technology: outsourced CTO](https://crewmate.in/technology): SaaS development, custom software, web apps, websites, mobile apps, CRM and ERP, API integrations, hosting and maintenance.
 - [Growth: outsourced CMO](https://crewmate.in/growth): brand strategy, SEO, content, performance marketing (Meta Ads, Google Ads), lead generation, marketing funnels, WhatsApp and email campaigns.
 - [AI & Automation](https://crewmate.in/ai-automation): custom AI agents, chatbots, WhatsApp automation, workflow and business process automation, connected systems.
+
+## How to work with Crewmate
+
+- [Software development outsourcing](https://crewmate.in/solutions/software-development-outsourcing): Most outsourcing fails for the same few reasons. Here is how we avoid each one.
+- [Dedicated development team](https://crewmate.in/solutions/dedicated-development-team): Named engineers working only on your roadmap, in your tools and your rhythm, for a monthly fee.
+- [White-label development](https://crewmate.in/solutions/white-label-development): Sell it, we build it, your client never meets us. The whole point is that we are invisible.
+- [SaaS development](https://crewmate.in/solutions/saas-development): A SaaS product is a business model with software attached. We build both halves.
+- [MVP development](https://crewmate.in/solutions/mvp-development): A first version that answers the question your business actually depends on. Nothing else.
+- [CRM and ERP development](https://crewmate.in/solutions/crm-and-erp-development): A system built around how you already work, rather than a subscription that makes you work its way.
+- [WhatsApp business automation](https://crewmate.in/solutions/whatsapp-business-automation): The business that answers in thirty seconds usually wins the customer. That can be automatic.
+- [All engagement models](https://crewmate.in/solutions)
+
+## Industries with live client work
+
+- [Edtech and training](https://crewmate.in/industries/edtech-and-training): Most of our work is here. Admissions funnels, course platforms and the follow-up that turns an enquiry into a seat.
+- [Real estate and property](https://crewmate.in/industries/real-estate): Listings that get found, enquiries that get answered, and a CRM that remembers who asked about which plot.
+- [Hospitality and venues](https://crewmate.in/industries/hospitality-and-venues): Sites that take the booking rather than inviting a phone call nobody answers at dinner service.
+- [Professional services](https://crewmate.in/industries/professional-services): For a consultancy the website is the credibility check. It has to survive being read closely.
+- [All industries](https://crewmate.in/industries)
+
+Crewmate publishes industry pages only where it has a named client it can show. A sector that is not listed means no case study, not an inability to do the work.
+
+## Markets
+
+Crewmate serves these markets. "Clients today" marks the places it already works in; the rest it serves remotely.
+
+- [Chennai](https://crewmate.in/locations/chennai): Tamil Nadu, India.  Clients today.
+- [Coimbatore](https://crewmate.in/locations/coimbatore): Tamil Nadu, India.
+- [Madurai](https://crewmate.in/locations/madurai): Tamil Nadu, India.
+- [Tiruchirappalli](https://crewmate.in/locations/tiruchirappalli): Tamil Nadu, India.
+- [Salem](https://crewmate.in/locations/salem): Tamil Nadu, India.
+- [Bangalore](https://crewmate.in/locations/bangalore): Karnataka, India.
+- [Hyderabad](https://crewmate.in/locations/hyderabad): Telangana, India.
+- [Mumbai](https://crewmate.in/locations/mumbai): Maharashtra, India.
+- [Delhi NCR](https://crewmate.in/locations/delhi-ncr): Delhi, Gurugram and Noida, India.
+- [Pune](https://crewmate.in/locations/pune): Maharashtra, India.
+- [Kochi](https://crewmate.in/locations/kochi): Kerala, India.
+- [Dubai](https://crewmate.in/locations/dubai): Dubai, United Arab Emirates.  Clients today.
+- [Abu Dhabi](https://crewmate.in/locations/abu-dhabi): Abu Dhabi, United Arab Emirates.
+- [Saudi Arabia](https://crewmate.in/locations/saudi-arabia): Riyadh, Jeddah and the Eastern Province, Saudi Arabia.
+- [Qatar](https://crewmate.in/locations/qatar): Doha, Qatar.
+- [Singapore](https://crewmate.in/locations/singapore): Singapore, Singapore.  Clients today.
+- [Malaysia](https://crewmate.in/locations/malaysia): Kuala Lumpur and Penang, Malaysia.
+- [Australia](https://crewmate.in/locations/australia): Sydney, Melbourne and Brisbane, Australia.
+- [United States](https://crewmate.in/locations/united-states): Nationwide, United States.
+- [United Kingdom](https://crewmate.in/locations/united-kingdom): London and nationwide, United Kingdom.
+- [Canada](https://crewmate.in/locations/canada): Toronto, Vancouver and nationwide, Canada.
+- [Europe](https://crewmate.in/locations/europe): Germany, the Netherlands, the Nordics and the wider EU, Europe.
+- [All locations](https://crewmate.in/locations)
 
 ## Products
 

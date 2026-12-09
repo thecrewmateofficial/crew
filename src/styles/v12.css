@@ -23,7 +23,10 @@
   --e-display: 'Instrument Serif', 'Newsreader', Georgia, serif;
   --e-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --e-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --e-gutter: clamp(18px, 4vw, 56px);
+  /* 18px left headlines almost touching the bezel on a phone; 24px is the
+     margin the rest of the page is built around, so everything sits inside
+     the same column. 4vw takes over again above ~600px. */
+  --e-gutter: clamp(24px, 4vw, 56px);
   --e-max: 1320px;
   --e-ease: cubic-bezier(.16, 1, .3, 1);
   --e-ease-io: cubic-bezier(.76, 0, .24, 1);
@@ -42,7 +45,7 @@ html, body { background: var(--e-paper); }
 .ewrap { width: min(100% - 2 * var(--e-gutter), var(--e-max)); margin-inline: auto; }
 .ewrap--narrow { width: min(100% - 2 * var(--e-gutter), 920px); }
 .ecenter { text-align: center; }
-.esec { position: relative; padding: clamp(6rem, 12vw, 11rem) 0; }
+.esec { position: relative; padding: clamp(7rem, 12vw, 11rem) 0; }
 .esec--paper2 { background: var(--e-paper-2); }
 
 /* film grain over everything */
@@ -68,7 +71,10 @@ html, body { background: var(--e-paper); }
 .edisplay--final { font-size: clamp(3.4rem, 11vw, 11.5rem); color: var(--e-cream); }
 
 .etitle { font-family: var(--e-serif); font-weight: 400; font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.08; letter-spacing: -.022em; text-wrap: balance; }
-.etitle--xl { font-size: clamp(2.2rem, 4.8vw, 4.4rem); line-height: 1.04; letter-spacing: -.028em; }
+/* The 2rem floor is for phones: at 2.2rem a line like "complexity. Just a
+   crew" filled the column exactly, so headings broke into a ragged stack that
+   text-wrap could not even out. */
+.etitle--xl { font-size: clamp(2rem, 4.8vw, 4.4rem); line-height: 1.04; letter-spacing: -.028em; }
 .etitle em, .estatement em, .elede em { font-style: italic; }
 .estatement { font-family: var(--e-serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.08; letter-spacing: -.026em; max-width: 21ch; margin-inline: auto !important; text-wrap: balance; }
 .elede { margin: 1.6rem 0 0 !important; font-family: var(--e-serif); font-size: clamp(1.1rem, 1.5vw, 1.35rem); line-height: 1.5; color: var(--e-ink-2); max-width: 38rem; text-wrap: pretty; }

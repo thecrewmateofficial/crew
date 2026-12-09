@@ -169,7 +169,7 @@ export default function SiteNav() {
               >
                 Let’s Talk <span aria-hidden="true">→</span>
               </Link>
-              <a href={`mailto:${contact.email}`} tabIndex={open ? 0 : -1}>{contact.email}</a>
+              {contact.email && <a href={`mailto:${contact.email}`} tabIndex={open ? 0 : -1}>{contact.email}</a>}
               <a href={contact.phoneHref} tabIndex={open ? 0 : -1}>{contact.phone}</a>
               <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="xmenu__wa"><FaWhatsapp aria-hidden="true" /> WhatsApp</a>
             </div>

@@ -77,7 +77,7 @@ function Clients() {
       <PageMeta
         path="/work"
         title="Our Projects & Case Studies – Crewmate"
-        description="Websites, e-commerce, course platforms and lead-generation sites built for real businesses. Every project is live, with a short case study and a link to the working site."
+        description="Websites, ecommerce, course platforms and lead-generation sites for real businesses. Every project is live, with a case study and a link to it."
         socialTitle="Our Work | Crewmate"
       />
       <PortfolioSchema />

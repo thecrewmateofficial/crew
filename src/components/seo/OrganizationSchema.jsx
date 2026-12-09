@@ -2,6 +2,27 @@ import { Helmet } from 'react-helmet-async';
 import { contact, SITE_URL } from '../../data/site';
 import { brand, crews } from '../../data/brand';
 
+/*
+ * Where Crewmate sells. The company is in Chennai and that stays in the
+ * address, but areaServed is a different claim: it says who we will take work
+ * from. We already have clients in Singapore and the UAE, so a bare
+ * "Country: India" was understating it and telling Google to treat us as a
+ * local-only supplier.
+ */
+const AREA_SERVED = [
+  { '@type': 'Country', name: 'India' },
+  { '@type': 'Country', name: 'United Arab Emirates' },
+  { '@type': 'Country', name: 'Singapore' },
+  { '@type': 'Country', name: 'Saudi Arabia' },
+  { '@type': 'Country', name: 'Qatar' },
+  { '@type': 'Country', name: 'Malaysia' },
+  { '@type': 'Country', name: 'Australia' },
+  { '@type': 'Country', name: 'United Kingdom' },
+  { '@type': 'Country', name: 'United States' },
+  { '@type': 'Country', name: 'Canada' },
+  { '@type': 'Place', name: 'Europe' },
+];
+
 /* What Crewmate does, in the words people search with. */
 const SERVICES = [
   ['Outsourced CTO', 'Technology leadership, architecture and delivery as a service.'],
@@ -14,6 +35,10 @@ const SERVICES = [
   ['Performance marketing', 'Meta Ads, Google Ads and lead generation funnels.'],
   ['AI automation', 'AI agents, chatbots and workflow automation for business.'],
   ['WhatsApp automation', 'WhatsApp and email automation connected to the CRM.'],
+  ['Software development outsourcing', 'Offshore delivery for businesses and agencies worldwide.'],
+  ['Dedicated development teams', 'Named engineers working only on your roadmap, for a monthly fee.'],
+  ['White-label development', 'Builds delivered under an agency’s own brand.'],
+  ['MVP development', 'A first version real users can use, scoped to prove one thing.'],
 ];
 
 /**
@@ -31,17 +56,17 @@ export default function OrganizationSchema() {
         '@type': 'Organization',
         '@id': org,
         name: brand.name,
-        alternateName: ['Crewmate India', 'crewmate.in', 'Crewmate Chennai'],
+        alternateName: ['Crewmate India', 'crewmate.in', 'Crewmate Chennai', 'Crewmate Technologies'],
         url: `${SITE_URL}/`,
         logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png`, width: 512, height: 512 },
         image: `${SITE_URL}/og-card.jpg`,
         slogan: brand.tagline,
         description: 'Crewmate is an outsourced technology, growth and AI team: outsourced CTO and CMO, SaaS and custom software, websites, marketing, AI agents and automation, run as one connected crew.',
-        email: contact.email,
+        ...(contact.email ? { email: contact.email } : {}),
         telephone: contact.phoneHref.replace('tel:', ''),
         address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
-        areaServed: { '@type': 'Country', name: 'India' },
-        contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: contact.email, telephone: contact.phoneHref.replace('tel:', ''), areaServed: 'IN', availableLanguage: ['English'] },
+        areaServed: AREA_SERVED,
+        contactPoint: { '@type': 'ContactPoint', contactType: 'sales', ...(contact.email ? { email: contact.email } : {}), telephone: contact.phoneHref.replace('tel:', ''), areaServed: AREA_SERVED, availableLanguage: ['English', 'Tamil'] },
         knowsAbout: SERVICES.map(([n]) => n),
       },
       {
@@ -60,10 +85,10 @@ export default function OrganizationSchema() {
         url: `${SITE_URL}/`,
         image: `${SITE_URL}/og-card.jpg`,
         parentOrganization: { '@id': org },
-        email: contact.email,
+        ...(contact.email ? { email: contact.email } : {}),
         telephone: contact.phoneHref.replace('tel:', ''),
         address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
-        areaServed: { '@type': 'Country', name: 'India' },
+        areaServed: AREA_SERVED,
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Services',

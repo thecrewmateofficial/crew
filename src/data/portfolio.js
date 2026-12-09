@@ -12,7 +12,6 @@
 
 export const studio = {
   name: 'Crewmate',
-  email: 'team@crewmate.in',
   location: 'Tamil Nadu, India',
 };
 
@@ -42,7 +41,7 @@ const projectList = [
       ['9', 'Modules + capstone'],
       ['6.7 LPA', 'Highest package cracked'],
     ],
-    founder: { name: 'Vista Tech', role: 'Training team', initials: 'VT', image: null, quote: null },
+    founder: { name: 'Dhanush Priya', role: 'Founder', initials: 'DP', image: '/people/dhanushpriya.webp', quote: null },
     trust: {
       label: 'Hiring through their placement partners',
       logos: ['Kyndryl', 'Wipro', 'Cognizant', 'Fujitsu', 'ZoomInfo', 'CAPCO'],
@@ -272,10 +271,10 @@ const projectList = [
       ['10k+', 'Filings handled'],
     ],
     founder: {
-      name: 'Insight Consulting',
-      role: 'Leadership team',
-      image: null,
-      initials: 'IC',
+      name: 'Revathy Bhalaaji',
+      role: 'FCA, ACMA · Certified Independent Director',
+      image: '/people/revathy.webp',
+      initials: 'RB',
       quote: null,
     },
     trust: {

@@ -30,7 +30,7 @@ export default function Products() {
       <PageMeta
         path="/products"
         title="Our Products – LogicQR & buildfree | Crewmate"
-        description="Crewmate builds and runs its own products: LogicQR, QR-based customer feedback for restaurants, hotels and shops, and buildfree, a ready-made back office for websites, apps and AI-built sites."
+        description="Crewmate's own products: LogicQR, QR-based customer feedback for restaurants, hotels and shops, and buildfree, a ready-made back office."
       />
 
       <section className="epage" data-chapter="Our products" aria-labelledby="cm-products-title">

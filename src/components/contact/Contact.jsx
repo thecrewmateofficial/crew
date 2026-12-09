@@ -24,7 +24,7 @@ const Contact = () => {
     <PageMeta
       path="/contact"
       title="Talk to Our Crew | Start a project with Crewmate"
-      description="Tell us about your business. A few details and WhatsApp opens with your message written, and our crew replies there with a straight answer and a written scope."
+      description="Tell us about your business. A few details, and our crew replies with a straight answer and a written scope. India, the Gulf and worldwide."
       socialTitle="Talk to Our Crew | Crewmate"
     />
     <section className="epage epage--contact" data-chapter="Start a project" aria-labelledby="econtact-title">
@@ -51,10 +51,12 @@ const Contact = () => {
             <span className="echan__icon"><LuPhone /></span>
             <span><b>Call</b><small>{contact.phone}</small></span>
           </a>
-          <a className="echan" href={`mailto:${contact.email}`} data-cursor="hover" data-rise>
-            <span className="echan__icon"><LuMail /></span>
-            <span><b>Email</b><small>{contact.email}</small></span>
-          </a>
+          {contact.email && (
+            <a className="echan" href={`mailto:${contact.email}`} data-cursor="hover" data-rise>
+              <span className="echan__icon"><LuMail /></span>
+              <span><b>Email</b><small>{contact.email}</small></span>
+            </a>
+          )}
           <p className="echan echan--plain" data-rise>
             <span className="echan__icon"><LuMapPin /></span>
             <span><b>Studio</b><small>{contact.location}. Working with businesses worldwide.</small></span>

@@ -10,7 +10,13 @@
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-595QRTXH');</script>
   <!-- End Google Tag Manager -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <!-- Icons. The .ico is first and deliberate: Google's favicon fetcher wants a
+       square raster that is a multiple of 48px, and falls back to /favicon.ico,
+       so an SVG on its own leaves a globe in the search result. -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <!-- Only global tags here. Canonical, og:* and keywords are per-page and
        come from Helmet (see SocialMeta). The title is a fallback the

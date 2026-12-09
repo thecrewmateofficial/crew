@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import SocialMeta from '../seo/SocialMeta';
 import LoopVideo from '../home/LoopVideo';
 import { projects } from '../../data/portfolio';
+import { logoSrc } from '../../data/brand';
 import { SITE_URL } from '../../data/site';
 import { usePageMotion } from '../../lib/usePageMotion';
 import { posts, guides, postBySlug, guideBySlug, postPath } from '../../data/blog';
@@ -191,7 +192,7 @@ export function BlogPost({ kind = 'case' }) {
         <aside className="v7side">
           {project ? (
             <div className="v7facts">
-              <img className="v7facts__logo" src={`/logos/${project.id}.webp`} alt={`${project.name} logo`} width="120" height="60" loading="lazy" />
+              {logoSrc(project.id) && <img className="v7facts__logo" src={logoSrc(project.id)} alt={`${project.name} logo`} width="120" height="60" loading="lazy" />}
               <p className="v7side__h">Client facts</p>
               <dl>
                 <div><dt>Client</dt><dd>{project.name}</dd></div>

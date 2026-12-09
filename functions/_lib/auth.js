@@ -2,7 +2,8 @@
  * Admin sign-in for the dashboard at /admin.
  *
  * Settings (Cloudflare Pages > Settings > Variables and secrets, as secrets):
- *   ADMIN_EMAIL          the address you sign in with
+ *   ADMIN_EMAIL          the address you sign in with; several, comma
+ *                        separated, all share ADMIN_PASSWORD_HASH
  *   ADMIN_PASSWORD_HASH  made by `node scripts/admin-password.mjs` (never the password itself)
  *   SESSION_SECRET       optional, a long random string; sessions are signed with it
  *                        (falls back to ADMIN_PASSWORD_HASH, so changing the password
@@ -15,6 +16,20 @@
 import { safeEqual } from './util.js';
 
 export const COOKIE = 'cm_admin';
+
+/** The addresses allowed to sign in, lower-cased. */
+export const adminEmails = (env) =>
+  String(env.ADMIN_EMAIL || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+/**
+ * Is this one of them? Compared one by one with a constant-time compare so the
+ * answer does not leak which address was close, and never with Array.includes.
+ */
+export const isAdminEmail = (env, email) => {
+  const want = String(email || '').trim().toLowerCase();
+  // Reduce, not some(): every address is compared, so the time does not vary.
+  return adminEmails(env).reduce((hit, a) => safeEqual(want, a) || hit, false);
+};
 const SESSION_SECONDS = 12 * 60 * 60;
 const MAX_FAILS = 5;
 const WINDOW_SECONDS = 15 * 60;
@@ -59,7 +74,9 @@ export async function readSession(env, request) {
   try {
     const data = JSON.parse(new TextDecoder().decode(fromB64(payload)));
     if (!data.exp || data.exp < Date.now() / 1000) return null;
-    if (!env.ADMIN_EMAIL || data.sub !== String(env.ADMIN_EMAIL).trim().toLowerCase()) return null;
+    // Re-check against the current list: dropping an address from ADMIN_EMAIL
+    // invalidates that person's cookie at once, without waiting for it to expire.
+    if (!isAdminEmail(env, data.sub)) return null;
     return data.sub;
   } catch {
     return null;

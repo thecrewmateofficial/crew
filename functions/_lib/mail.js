@@ -12,8 +12,29 @@
 
 export const mailReady = (env) => Boolean(env.RESEND_API_KEY && env.MAIL_FROM);
 
-export const teamInbox = (env) =>
-  String(env.MAIL_TO || '').split(',').map((s) => s.trim()).filter(Boolean);
+/**
+ * The owner's inbox, copied on every lead and every application whatever the
+ * variables say, so nothing is lost to a mistyped or missing MAIL_TO. This
+ * file only ever runs on the server — functions/ is deployed as Pages
+ * Functions and is never bundled into the site — so the address is not
+ * published anywhere a visitor or a crawler can read it. It is deliberately
+ * kept out of replyAddress() below, which visitors do see.
+ */
+const OWNER_INBOX = 'webzspotcorp@gmail.com';
+
+const listOf = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+/** Same address twice is one address; the first spelling wins. */
+const uniq = (list) => {
+  const seen = new Set();
+  return list.filter((a) => { const k = a.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+};
+
+/** Where new leads are sent. */
+export const teamInbox = (env) => uniq([OWNER_INBOX, ...listOf(env.MAIL_TO)]);
+
+/** Where job applications are sent: CAREERS_TO when it is set, else the lead inbox. */
+export const careersInbox = (env) => uniq([OWNER_INBOX, ...listOf(env.CAREERS_TO || env.MAIL_TO)]);
 
 /**
  * @param {object} env
@@ -50,8 +71,12 @@ export async function sendMail(env, msg) {
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/** Where replies to visitor emails go (REPLY_TO, else the first team inbox). */
-export const replyAddress = (env) => String(env.REPLY_TO || '').trim() || teamInbox(env)[0] || undefined;
+/**
+ * Where replies to visitor emails go: REPLY_TO, else the first configured
+ * MAIL_TO address. The owner's inbox above is never used here, because this
+ * address is printed in the header of every mail a visitor receives.
+ */
+export const replyAddress = (env) => listOf(env.REPLY_TO)[0] || listOf(env.MAIL_TO)[0] || undefined;
 
 /**
  * The branded email a visitor gets after an enquiry or a job application.

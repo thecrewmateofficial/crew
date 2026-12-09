@@ -41,7 +41,7 @@ const Terms = () => {
       <Helmet>
         <link rel="canonical" href={`${SITE_URL}/terms`} />
         <title>Terms, Privacy &amp; Refund Policy | Crewmate</title>
-        <meta name="description" content="Crewmate's terms and conditions, privacy policy, and cancellation and refund policy. How we work together, what we do with your data, and what happens if a project is called off." />
+        <meta name="description" content="Crewmate's terms, privacy policy and refund policy: how we work together, what we do with your data, and what happens if a project is called off." />
         <meta name="robots" content="index, follow" />
       </Helmet>
       <SocialMeta
@@ -70,8 +70,10 @@ const Terms = () => {
             </button>
           ))}
           <p className="policy__help">
-            Questions about any of this? Write to{' '}
-            <a href={`mailto:${contact.email}`} data-cursor="hover">{contact.email}</a>.
+            Questions about any of this?{' '}
+            {contact.email
+              ? <>Write to <a href={`mailto:${contact.email}`} data-cursor="hover">{contact.email}</a>.</>
+              : <><a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" data-cursor="hover">Message us on WhatsApp</a> or call {contact.phone}.</>}
           </p>
         </nav>
 

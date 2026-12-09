@@ -93,7 +93,16 @@ npx wrangler pages secret put CAREERS_TO
 ```
 
 `MAIL_TO` is the inbox for new leads and `CAREERS_TO` the one for applications
-(leave `CAREERS_TO` out to send both to `MAIL_TO`).
+(leave `CAREERS_TO` out to send both to `MAIL_TO`). Both take a comma separated
+list. The owner's inbox, set as `OWNER_INBOX` in `functions/_lib/mail.js`, is
+copied on every lead and every application whatever these are set to, so a
+missing or mistyped variable never loses one; it is deduplicated, so listing it
+again here does not send two copies.
+
+`REPLY_TO` is what visitors see in the Reply-To of their confirmation, falling
+back to the first `MAIL_TO` address. The owner's inbox is deliberately not used
+for it. Point it at a mailbox that actually receives mail: a domain with no MX
+record bounces every reply.
 
 **5. Admin dashboard**
 
@@ -104,7 +113,10 @@ starts with `pbkdf2-sha256$`):
 node scripts/admin-password.mjs
 ```
 
-Then store the sign-in email, that hash and a random session secret:
+Then store the sign-in email, that hash and a random session secret.
+`ADMIN_EMAIL` takes a comma separated list, and every address on it signs in
+with the same `ADMIN_PASSWORD_HASH`. Taking an address off the list ends that
+person's session immediately, without waiting for the cookie to expire:
 
 ```bash
 npx wrangler pages secret put ADMIN_EMAIL
@@ -195,7 +207,8 @@ real emails while testing.
 - Forms only accept posts from the site's own hosts (`ALLOWED_HOSTS`, `*.pages.dev`, localhost).
 - Honeypot field and size limits on every form; CVs must be PDF or Word, under 5 MB.
 - A double-clicked submit is stored once (`submission_key`).
-- The dashboard signs in with a salted PBKDF2 password hash (the password is never stored), keeps the session in a signed HttpOnly cookie limited to `/api/admin`, rejects changes that do not come from the dashboard, and blocks repeated wrong passwords. Scripts can still use the `ADMIN_TOKEN` bearer token. CSV exports are safe to open in Excel.
+- The dashboard signs in with a salted PBKDF2 password hash (the password is never stored), keeps the session in a signed HttpOnly cookie limited to `/api/admin`, rejects changes that do not come from the dashboard, and blocks repeated wrong passwords and wrong bearer tokens alike (five failures per IP in fifteen minutes). CSV exports are safe to open in Excel.
+- `ADMIN_TOKEN` is a full bypass: anything holding it reads and writes every lead, application and CV without a session, a password or the dashboard's own header. Leave it unset unless the `curl` recipes above are actually in use, and treat it like the password if it is.
 - `/admin` is excluded from search engines and cannot be framed.
 - `public/_headers` sets security headers and keeps API responses out of caches.
 
