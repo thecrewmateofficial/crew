@@ -4,7 +4,10 @@
 # (POST /api/enquiry, GET /api/jobs, POST /api/apply, /api/admin/*).
 # Setup steps are in BACKEND.md.
 
-name = "crewmate"
+# Must match the deployed project. vercel.json rewrites /api/* to
+# crewmate-d0d.pages.dev, so a deploy under any other name creates a second,
+# unused project while the live API keeps serving the old code.
+name = "crewmate-d0d"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
 
@@ -12,10 +15,16 @@ compatibility_date = "2026-11-01"
 # Extra hostnames forms may be posted from (comma separated). crewmate.in,
 # *.pages.dev and localhost are always allowed.
 ALLOWED_HOSTS = "crewmate.in,www.crewmate.in"
-# Sender for notification emails. Until crewmate.in is verified in Resend use
-# "Crewmate <onboarding@resend.dev>" (it can only mail your own Resend login
-# address); afterwards e.g. "Crewmate <crew@crewmate.in>".
-MAIL_FROM = "Crewmate <onboarding@resend.dev>"
+# Sender for notification emails. crewmate.in is verified in Resend: DKIM is
+# published at resend._domainkey.crewmate.in and send.crewmate.in carries the
+# SPF and bounce records, so the domain can send for itself.
+#
+# It must NOT be left as "Crewmate <onboarding@resend.dev>". That sandbox
+# sender only ever delivers to the Resend account's own login address and
+# rejects every other recipient, so enquiry and application mail disappears
+# with nothing visible on the site: the lead is still saved, the visitor still
+# sees the thank-you, and nobody is told.
+MAIL_FROM = "Crewmate <team@crewmate.in>"
 # Secrets (set with `npx wrangler pages secret put NAME`, never here):
 #   RESEND_API_KEY       from resend.com
 #   MAIL_TO              inbox(es) for new leads, comma separated

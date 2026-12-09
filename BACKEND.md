@@ -217,3 +217,38 @@ and a rate-limiting rule on `/api/*` in the dashboard.
 
 `netlify.toml` and `netlify/functions/` are from the earlier Netlify setup and
 are not used on Cloudflare; remove them once the Cloudflare deploy is live.
+
+## Deploying the backend (this is separate from the website)
+
+The site and the API are deployed to **two different places**, and pushing to
+`main` only updates one of them:
+
+| | Served by | Deployed by |
+|---|---|---|
+| The website (`dist/`) | Vercel, at crewmate.in | pushing to `main` |
+| The API (`functions/`) | Cloudflare Pages, project **crewmate-d0d** | `npx wrangler pages deploy` |
+
+`vercel.json` rewrites `/api/*` to `crewmate-d0d.pages.dev`, so a change under
+`functions/` or `server/` is live only after a Cloudflare deploy:
+
+```
+npx wrangler pages deploy
+```
+
+A push alone leaves the old functions running, with nothing on the site to show
+it: forms keep working, leads keep saving, and the new code simply is not there.
+
+### Mail that silently goes nowhere
+
+`MAIL_FROM` must be a sender on a domain verified in Resend. The sandbox value
+`Crewmate <onboarding@resend.dev>` delivers **only** to the Resend account's own
+login address and rejects everyone else. Because mail is sent from
+`ctx.waitUntil()` after the response, a rejection never reaches the visitor: the
+lead is saved, the thank-you appears, and no email arrives. Check the Cloudflare
+logs (`npx wrangler pages deployment tail`) for `[mail] send failed`.
+
+`crewmate.in` is verified for **sending** (DKIM at `resend._domainkey`, SPF and
+bounce records on `send.crewmate.in`) but has **no MX record**, so it cannot
+receive. Anything sent to `team@crewmate.in` bounces. Either add forwarding
+(Cloudflare Email Routing or ImprovMX, both free) or point `REPLY_TO` at a
+mailbox that exists, or every client who hits Reply is replying into nothing.
