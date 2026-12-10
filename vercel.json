@@ -12,10 +12,6 @@
       "destination": "https://crewmate-d0d.pages.dev/api/:path*"
     },
     {
-      "source": "/careers/:slug",
-      "destination": "/careers.html"
-    },
-    {
       "source": "/:path([^.]+)",
       "destination": "/:path.html"
     }

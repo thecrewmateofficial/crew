@@ -23,7 +23,7 @@ const Contact = () => {
   <div className="e">
     <PageMeta
       path="/contact"
-      title="Talk to Our Crew | Start a project with Crewmate"
+      title="Contact Crewmate | Start a Software or Marketing Project"
       description="Tell us about your business. A few details, and our crew replies with a straight answer and a written scope. India, the Gulf and worldwide."
       socialTitle="Talk to Our Crew | Crewmate"
     />

@@ -4,10 +4,12 @@
 # (POST /api/enquiry, GET /api/jobs, POST /api/apply, /api/admin/*).
 # Setup steps are in BACKEND.md.
 
-# Must match the deployed project. vercel.json rewrites /api/* to
-# crewmate-d0d.pages.dev, so a deploy under any other name creates a second,
-# unused project while the live API keeps serving the old code.
-name = "crewmate-d0d"
+# The project is "crewmate"; Cloudflare gave it the domain crewmate-d0d.pages.dev
+# because the bare crewmate.pages.dev was taken. vercel.json rewrites /api/* to
+# that domain. The domain is not the project name: deploying under
+# "crewmate-d0d" would create a second, empty project and leave the live API
+# untouched.
+name = "crewmate"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
 

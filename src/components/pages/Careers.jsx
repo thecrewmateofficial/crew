@@ -45,8 +45,8 @@ export function Careers() {
     <div className="e cm-careers">
       <PageMeta
         path="/careers"
-        title="Careers at Crewmate | Join the crew in Chennai"
-        description="Open roles at Crewmate in technology, design, content and sales. Build real products and campaigns for clients in India and abroad, from Chennai."
+        title="Software &amp; Marketing Jobs in Chennai | Crewmate Careers"
+        description="Open roles at Crewmate, a software and digital marketing company in Chennai — frontend, backend, design, content and sales. Not a shipping or crewing agency."
         socialTitle="Careers at Crewmate"
       />
       <section className="epage epage--careers" data-chapter="Careers" aria-labelledby="cm-careers-title">
