@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import SiteNav from './SiteNav';
 import SiteFooter from './SiteFooter';
@@ -11,6 +11,9 @@ import { LeadProvider } from '../lead/LeadContext';
 import LeadModal from '../lead/LeadModal';
 import AutoLeadPopup from '../lead/AutoLeadPopup';
 import { trackPageView } from '../../lib/attribution';
+
+/* The chatbot is its own chunk, fetched after the page is up: it is not needed for the first paint. */
+const ChatWidget = lazy(() => import('../chat/ChatWidget'));
 
 /** App shell: smooth scroll, cursor, preloader, nav and footer. */
 export default function Layout({ children }) {
@@ -48,6 +51,7 @@ export default function Layout({ children }) {
       <ChapterPill />
       <LeadModal />
       {!import.meta.env.SSR && <AutoLeadPopup />}
+      {!import.meta.env.SSR && booted && <Suspense fallback={null}><ChatWidget /></Suspense>}
     </LeadProvider>
   );
 }

@@ -18,14 +18,27 @@
  *   POST /api/admin/job                { slug, open: true|false }
  *   GET  /api/admin/role?slug=...      one role with every field, for editing
  *   POST /api/admin/role               add or edit a role (see saveRole)
- *   POST /api/admin/delete             { table: "leads"|"applications"|"jobs", ids: [...] }  permanent
+ *   POST /api/admin/delete             { table: "leads"|"applications"|"jobs"|"chats", ids: [...] }  permanent
+ *
+ *   Chatbot
+ *   GET  /api/admin/chats              latest 1000 conversations (JSON or ?format=csv)
+ *   GET  /api/admin/chat?id=...        one conversation with every message, both sides
+ *   GET  /api/admin/questions          what visitors ask, grouped, with how often and whether it was answered
+ *   GET  /api/admin/messages?format=csv  every message of every conversation, for a spreadsheet
+ *   POST /api/admin/status             also takes table "chats"
+ *   POST /api/admin/notes              also takes { table: "chats" }
  */
 import { json, safeEqual } from '../../_lib/util.js';
 import { verifyPassword, makeSession, readSession, sessionCookie, tooManyFails, recordLogin, isAdminEmail } from '../../_lib/auth.js';
 import { getCv, deleteCv } from '../../_lib/cvstore.js';
+import { ensureChatTables, DEFAULT_DAILY_LIMIT } from '../../../server/chat.js';
 
 const LEAD_STATUSES = ['New', 'Contacted', 'Qualified', 'Proposal sent', 'Won', 'Lost'];
 const APPLICATION_STATUSES = ['New', 'Shortlisted', 'Interview', 'Hired', 'Rejected'];
+const CHAT_STATUSES = ['New', 'Lead', 'Followed up', 'Not relevant'];
+const csvResponse = (rows, name) => new Response(csv(rows), {
+  headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="crewmate-${name}.csv"`, 'Cache-Control': 'no-store' },
+});
 
 function csv(rows) {
   if (!rows.length) return '';
@@ -125,17 +138,26 @@ export async function onRequest({ request, env, params }) {
 
   if (method === 'GET' && path === 'me') return json({ ok: true, email: user });
   if (!env.DB) return json({ ok: false, code: 'no_db' }, 503);
+  await ensureChatTables(env.DB);
 
   if (method === 'GET' && path === 'summary') {
     const one = (sql) => env.DB.prepare(sql).first().then((r) => r?.n ?? 0).catch(() => 0);
-    const [leads, newLeads, apps, newApps, openRoles] = await Promise.all([
+    const [leads, newLeads, apps, newApps, openRoles, chats, newChats, chatLeads, unansweredQs, chatToday] = await Promise.all([
       one('SELECT COUNT(*) AS n FROM leads'),
       one("SELECT COUNT(*) AS n FROM leads WHERE status = 'New'"),
       one('SELECT COUNT(*) AS n FROM applications'),
       one("SELECT COUNT(*) AS n FROM applications WHERE status = 'New'"),
       one('SELECT COUNT(*) AS n FROM jobs WHERE is_open = 1'),
+      one('SELECT COUNT(*) AS n FROM chat_sessions WHERE messages > 0'),
+      one("SELECT COUNT(*) AS n FROM chat_sessions WHERE messages > 0 AND status = 'New'"),
+      one('SELECT COUNT(*) AS n FROM chat_sessions WHERE lead_id IS NOT NULL'),
+      one("SELECT COUNT(DISTINCT norm) AS n FROM chat_messages WHERE role = 'visitor' AND kind = 'question' AND answered = 0"),
+      one(`SELECT n FROM chat_usage WHERE day = '${new Date().toISOString().slice(0, 10)}'`),
     ]);
-    return json({ ok: true, leads, newLeads, applications: apps, newApplications: newApps, openRoles, leadStatuses: LEAD_STATUSES, applicationStatuses: APPLICATION_STATUSES });
+    const limit = Number.parseInt(env.CHAT_DAILY_LIMIT, 10);
+    const chatLimit = Number.isFinite(limit) && limit >= 0 ? limit : DEFAULT_DAILY_LIMIT;
+    return json({ ok: true, leads, newLeads, applications: apps, newApplications: newApps, openRoles, chats, newChats, chatLeads, unansweredQuestions: unansweredQs, chatToday, chatLimit,
+      leadStatuses: LEAD_STATUSES, applicationStatuses: APPLICATION_STATUSES, chatStatuses: CHAT_STATUSES });
   }
 
   if (method === 'GET' && (path === 'leads' || path === 'applications')) {
@@ -146,6 +168,44 @@ export async function onRequest({ request, env, params }) {
       });
     }
     return json({ ok: true, count: results.length, rows: results });
+  }
+
+  if (method === 'GET' && path === 'chats') {
+    // Opened-but-silent chats are left out: they are page views, not conversations.
+    const { results } = await env.DB.prepare(`SELECT s.*, (SELECT text FROM chat_messages m WHERE m.session_id = s.id AND m.role = 'visitor' AND m.kind = 'question' ORDER BY m.id LIMIT 1) AS first_question
+      FROM chat_sessions s WHERE s.messages > 0 ORDER BY s.updated_at DESC LIMIT 1000`).all();
+    const rows = results.map((r) => {
+      let interests = {};
+      try { interests = JSON.parse(r.interests || '{}'); } catch { /* keep empty */ }
+      const utm = (() => { try { return JSON.parse(r.utm || '{}'); } catch { return {}; } })();
+      return { ...r, interests: Object.entries(interests).sort((a, b) => b[1] - a[1]).map(([k]) => k).join(', '), utm_source: utm.utmSource || '', utm_campaign: utm.utmCampaign || '', utm: undefined, lead_step: undefined, lead_asked: undefined };
+    });
+    if (url.searchParams.get('format') === 'csv') return csvResponse(rows, 'chats');
+    return json({ ok: true, count: rows.length, rows });
+  }
+
+  if (method === 'GET' && path === 'chat') {
+    const id = url.searchParams.get('id') || '';
+    const session = await env.DB.prepare('SELECT * FROM chat_sessions WHERE id = ?').bind(id).first();
+    if (!session) return json({ ok: false, code: 'not_found' }, 404);
+    const { results } = await env.DB.prepare('SELECT id, at, role, kind, text, entry_id, topic, score, answered FROM chat_messages WHERE session_id = ? ORDER BY id').bind(id).all();
+    return json({ ok: true, session, messages: results });
+  }
+
+  if (method === 'GET' && path === 'questions') {
+    const { results } = await env.DB.prepare(`SELECT norm, MAX(text) AS example, COUNT(*) AS asked, SUM(answered) AS answered, COUNT(DISTINCT session_id) AS visitors,
+        MAX(at) AS last_asked, MAX(topic) AS topic, MAX(entry_id) AS entry_id, MAX(session_id) AS last_session
+      FROM chat_messages WHERE role = 'visitor' AND kind = 'question' AND norm IS NOT NULL AND norm != ''
+      GROUP BY norm ORDER BY last_asked DESC LIMIT 2000`).all();
+    const rows = results.map((r) => ({ ...r, status: r.answered === r.asked ? 'Answered' : r.answered ? 'Sometimes answered' : 'Unanswered' }));
+    if (url.searchParams.get('format') === 'csv') return csvResponse(rows, 'chat-questions');
+    return json({ ok: true, count: rows.length, rows });
+  }
+
+  if (method === 'GET' && path === 'messages') {
+    const { results } = await env.DB.prepare(`SELECT s.ref AS chat, s.name, s.phone, s.email, m.at, m.role, m.kind, m.text, m.topic, m.answered
+      FROM chat_messages m JOIN chat_sessions s ON s.id = m.session_id ORDER BY m.id DESC LIMIT 20000`).all();
+    return csvResponse(results, 'chat-messages');
   }
 
   if (method === 'GET' && path === 'jobs') {
@@ -166,9 +226,10 @@ export async function onRequest({ request, env, params }) {
   if (method === 'POST' && path === 'status') {
     const body = await readJson(request);
     if (!body) return json({ ok: false, code: 'bad_json' }, 400);
-    const allowed = body.table === 'leads' ? LEAD_STATUSES : body.table === 'applications' ? APPLICATION_STATUSES : null;
+    const tables = { leads: ['leads', LEAD_STATUSES], applications: ['applications', APPLICATION_STATUSES], chats: ['chat_sessions', CHAT_STATUSES] };
+    const [table, allowed] = tables[body.table] || [];
     if (!allowed || !allowed.includes(body.status)) return json({ ok: false, code: 'invalid' }, 422);
-    const res = await env.DB.prepare(`UPDATE ${body.table} SET status = ? WHERE id = ?`).bind(body.status, String(body.id || '')).run();
+    const res = await env.DB.prepare(`UPDATE ${table} SET status = ? WHERE id = ?`).bind(body.status, String(body.id || '')).run();
     return json({ ok: true, changed: res.meta?.changes ?? 0 });
   }
 
@@ -176,6 +237,10 @@ export async function onRequest({ request, env, params }) {
     const body = await readJson(request);
     if (!body) return json({ ok: false, code: 'bad_json' }, 400);
     const notes = String(body.notes ?? '').slice(0, 5000);
+    if (body.table === 'chats') {
+      const res = await env.DB.prepare('UPDATE chat_sessions SET admin_notes = ? WHERE id = ?').bind(notes, String(body.id || '')).run();
+      return json({ ok: true, changed: res.meta?.changes ?? 0 });
+    }
     const update = () => env.DB.prepare('UPDATE leads SET admin_notes = ? WHERE id = ?').bind(notes, String(body.id || '')).run();
     let res;
     try {
@@ -213,13 +278,19 @@ export async function onRequest({ request, env, params }) {
     const body = await readJson(request);
     const table = body?.table;
     const ids = Array.isArray(body?.ids) ? body.ids.map(String).filter(Boolean).slice(0, 500) : [];
-    if (!['leads', 'applications', 'jobs'].includes(table) || !ids.length) return json({ ok: false, code: 'invalid' }, 422);
+    if (!['leads', 'applications', 'jobs', 'chats'].includes(table) || !ids.length) return json({ ok: false, code: 'invalid' }, 422);
     const key = table === 'jobs' ? 'slug' : 'id';
     let removed = 0;
     for (const id of ids) {
       if (table === 'applications') {
         const row = await env.DB.prepare('SELECT resume_key FROM applications WHERE id = ?').bind(id).first();
         if (row?.resume_key) await deleteCv(env, row.resume_key);
+      }
+      if (table === 'chats') {
+        await env.DB.prepare('DELETE FROM chat_messages WHERE session_id = ?').bind(id).run();
+        const res = await env.DB.prepare('DELETE FROM chat_sessions WHERE id = ?').bind(id).run();
+        removed += res.meta?.changes ?? 0;
+        continue;
       }
       const res = await env.DB.prepare(`DELETE FROM ${table} WHERE ${key} = ?`).bind(id).run();
       removed += res.meta?.changes ?? 0;

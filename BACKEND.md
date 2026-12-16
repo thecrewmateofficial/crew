@@ -186,9 +186,78 @@ To add a role, add it to `src/data/careers.js` (this gives it its own
 prerendered page at `/careers/<slug>`), add the matching row to
 `db/seed-jobs.sql`, run that file again and redeploy.
 
+## The website chatbot
+
+The chat bubble at the bottom right of every page is answered by the site
+itself, with no AI service and nothing to pay per message.
+
+- **Where answers come from.** `server/chatKnowledge.js` reads the same data
+  files that build the pages (services, funnels, locations, industries,
+  `/answers`, guides, products, roles), plus `src/data/chatbot.js`, which is the
+  one file to edit by hand: the greeting, the questions it asks for contact
+  details, and company facts such as pricing, payment, hours and ownership.
+  Change a service page and the bot's answer changes with it on the next deploy.
+- **How it picks an answer.** `server/chatSearch.js` scores every entry against
+  the question (BM25, with synonyms such as "cost" → "price" and "app" →
+  "mobile", and typo correction). If nothing scores well enough it says so
+  honestly and offers to have someone get back, rather than guessing.
+- **Leads.** When someone asks about price or getting started, or the bot can't
+  answer, it offers a call back and collects name, phone, email and location
+  one at a time. Finished details become a normal row in Leads (source
+  "Chatbot", with what they asked and what they are interested in) and an email
+  to `MAIL_TO`.
+- **Everything is saved.** Every message from both sides is stored in D1
+  (`chat_sessions`, `chat_messages`). The tables are created on first use, so
+  no manual step is needed when you deploy.
+
+- **How it talks.** `server/chatVoice.js` gives it manners: a greeting that
+  notices the page (on the SEO page it asks about SEO, on the Dubai page it
+  says hello to Dubai), the time of day in India, goal buttons ("I need more
+  leads and sales", "I need a website or app built"…) so visitors are sorted by
+  what they want, small talk, long answers split into two messages, and a
+  quick hand-off to WhatsApp or a call back when someone wants a person or is
+  frustrated.
+
+### Staying free on Cloudflare
+
+The chat runs on Cloudflare (a Pages Function plus D1), on the free plan.
+Free allows 100,000 function requests and 100,000 database rows written a day,
+reset at 00:00 UTC, and the site's forms share that allowance. One chat
+message writes about ten rows, so the chat stops itself at **4,000 chat
+requests a day** (set `CHAT_DAILY_LIMIT` in the Pages variables to change it,
+or `0` to switch the chat off). The dashboard shows today's count.
+
+When the chat is off, over its own limit or over Cloudflare's, the widget
+hides itself for the rest of that UTC day: it asks `GET /api/chat` once per
+visit and shows nothing unless the answer is yes. In Pages → Settings →
+Functions, set the daily-limit behaviour to **Fail open**, so that if the
+account ever does hit Cloudflare's limit the website keeps working and only
+the chat (and forms) pause.
+
+In the dashboard:
+
+- **Chats.** Every conversation with a visitor message, newest first. Open one
+  to read the full transcript, see where they came from and what they were
+  interested in, call, WhatsApp or email them, set a status, keep notes or
+  delete it. "All messages CSV" downloads every message.
+- **Questions.** Every distinct question visitors asked, how often, and whether
+  the bot answered it. Filter by "Unanswered" to see what is missing: add an
+  entry for it to `src/data/chatbot.js` and the bot will answer it from then on.
+
+```bash
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://YOUR_DOMAIN/api/admin/chats?format=csv" -o chats.csv
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://YOUR_DOMAIN/api/admin/questions?format=csv" -o questions.csv
+curl -H "Authorization: Bearer $ADMIN_TOKEN" "https://YOUR_DOMAIN/api/admin/messages?format=csv" -o messages.csv
+```
+
 ## Running it locally
 
 `npm run dev` works without Cloudflare: forms are saved to `.leads-local/`.
+The chatbot and the dashboard also run under `npm run dev`, against a SQLite
+file at `.leads-local/dev.sqlite` that behaves like D1 (`scripts/d1-local.js`,
+needs Node 22.5 or newer). Open `http://localhost:5173/admin/index.html` and
+sign in with the `.dev.vars` account. To use the `curl` recipes locally, put a
+token in `.leads-local/dev-admin-token`.
 To run the real functions against a local D1 and R2:
 
 ```bash
@@ -204,6 +273,7 @@ real emails while testing.
 
 ## Protection built in
 
+- The chatbot accepts posts only from the site's own hosts, caps each message at 500 characters and each conversation at 80 visitor messages, and never shows a visitor anything but its own conversation.
 - Forms only accept posts from the site's own hosts (`ALLOWED_HOSTS`, `*.pages.dev`, localhost).
 - Honeypot field and size limits on every form; CVs must be PDF or Word, under 5 MB.
 - A double-clicked submit is stored once (`submission_key`).

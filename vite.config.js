@@ -130,9 +130,82 @@ function localEnquiryApi() {
   };
 }
 
+/**
+ * Local stand-ins for /api/chat and /api/admin/*, run against a SQLite file
+ * that speaks Cloudflare D1's API (scripts/d1-local.js). The same function
+ * code runs here as on Cloudflare, so the chatbot and the admin dashboard can
+ * be tried end to end with `npm run dev`. Sign-in uses .dev.vars, like
+ * `wrangler pages dev`. Dev server only.
+ */
+function localChatApi() {
+  const root = process.cwd();
+  const devVars = () => {
+    const env = {};
+    const file = resolve(root, '.dev.vars');
+    if (existsSync(file)) {
+      readFileSync(file, 'utf-8').split('\n').forEach((line) => {
+        const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?(.*?)"?\s*$/);
+        if (m) env[m[1]] = m[2];
+      });
+    }
+    const token = resolve(root, '.leads-local/dev-admin-token');
+    if (existsSync(token)) env.ADMIN_TOKEN = readFileSync(token, 'utf-8').trim();
+    return env;
+  };
+  const toRequest = (req, body) => new Request(`http://${req.headers.host}${req.originalUrl || req.url}`, {
+    method: req.method,
+    headers: Object.entries(req.headers).filter(([, v]) => typeof v === 'string'),
+    body: ['GET', 'HEAD'].includes(req.method) ? undefined : body,
+  });
+  const send = async (res, response) => {
+    res.statusCode = response.status;
+    response.headers.forEach((v, k) => res.setHeader(k, v));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  };
+  return {
+    name: 'local-chat-api',
+    apply: 'serve',
+    configureServer(server) {
+      const handle = (load) => (req, res) => {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', async () => {
+          try {
+            const { devDatabase } = await server.ssrLoadModule('/scripts/d1-local.js');
+            const env = { ...devVars(), DB: devDatabase(root) };
+            const request = toRequest(req, Buffer.concat(chunks));
+            await send(res, await load(request, env));
+          } catch (err) {
+            server.config.logger.error(`[local api] ${err?.stack || err}`);
+            res.statusCode = 500;
+            res.end(JSON.stringify({ ok: false, code: 'server' }));
+          }
+        });
+      };
+      server.middlewares.use('/api/chat', handle(async (request, env) => {
+        const { handleChat, chatStatus } = await server.ssrLoadModule('/server/chat.js');
+        if (request.method === 'GET') {
+          return new Response(JSON.stringify({ ok: true, ...(await chatStatus({ db: env.DB, limit: env.CHAT_DAILY_LIMIT })) }), { headers: { 'Content-Type': 'application/json' } });
+        }
+        const out = await handleChat({
+          rawBody: await request.text(), origin: request.headers.get('origin') || '', db: env.DB, limit: env.CHAT_DAILY_LIMIT,
+          geo: { country: 'IN', city: 'Chennai' },
+          notify: async ({ id }) => server.config.logger.info(`[local chat] new lead ${id} (email skipped in dev)`),
+        });
+        return new Response(JSON.stringify(out.json), { status: out.status, headers: { 'Content-Type': 'application/json' } });
+      }));
+      server.middlewares.use('/api/admin', handle(async (request, env) => {
+        const { onRequest } = await server.ssrLoadModule('/functions/api/admin/[[path]].js');
+        const path = new URL(request.url).pathname.replace(/^\/api\/admin\/?/, '').split('/').filter(Boolean);
+        return onRequest({ request, env, params: { path } });
+      }));
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig(({ isPreview }) => ({
-  plugins: [react(), servePrerendered(), localEnquiryApi()],
+  plugins: [react(), servePrerendered(), localEnquiryApi(), localChatApi()],
 
   // scripts/prerender.js reads the manifest to preload each page's chunks.
   build: { manifest: true },

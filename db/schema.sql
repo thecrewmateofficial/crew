@@ -94,3 +94,54 @@ CREATE TABLE IF NOT EXISTS cv_chunks (
   data  TEXT NOT NULL,
   PRIMARY KEY (key, seq)
 );
+
+-- Website chatbot. One row per visitor conversation, keyed by a random id the
+-- browser makes. The API also creates these tables on first use, so running
+-- this file again is only needed on a brand-new database.
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id           TEXT PRIMARY KEY,              -- random, from the browser
+  ref          TEXT NOT NULL,                 -- CH-YYYYMMDD-XXXX, what the team reads
+  created_at   TEXT NOT NULL,                 -- India time
+  updated_at   TEXT NOT NULL,
+  page         TEXT,                          -- where the chat was opened
+  referrer     TEXT,
+  utm          TEXT,                          -- "source / medium / campaign"
+  country      TEXT,                          -- from Cloudflare, approximate
+  city         TEXT,
+  name         TEXT,
+  phone        TEXT,
+  email        TEXT,
+  location     TEXT,                          -- what the visitor typed
+  interests    TEXT,                          -- JSON {"SEO and AI search": 2, ...}
+  lead_step    TEXT,                          -- name | phone | email | location while collecting details
+  lead_id      TEXT,                          -- the row in leads, once details are complete
+  lead_asked   INTEGER,                       -- visitor message count when the bot last offered a call back
+  messages     INTEGER NOT NULL DEFAULT 0,    -- visitor messages
+  unanswered   INTEGER NOT NULL DEFAULT 0,
+  status       TEXT NOT NULL DEFAULT 'New',
+  admin_notes  TEXT
+);
+CREATE INDEX IF NOT EXISTS chat_sessions_updated ON chat_sessions (updated_at DESC);
+
+-- Every message in every conversation, both sides.
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id  TEXT NOT NULL,
+  at          TEXT NOT NULL,                  -- India time
+  role        TEXT NOT NULL,                  -- visitor | bot
+  kind        TEXT NOT NULL,                  -- question | detail | answer | fallback | prompt
+  text        TEXT NOT NULL,
+  norm        TEXT,                           -- the question, normalised, for the Questions report
+  entry_id    TEXT,                           -- which knowledge entry answered it
+  topic       TEXT,
+  score       REAL,
+  answered    INTEGER                         -- 1 or 0, on visitor questions
+);
+CREATE INDEX IF NOT EXISTS chat_messages_session ON chat_messages (session_id, id);
+CREATE INDEX IF NOT EXISTS chat_messages_norm ON chat_messages (norm) WHERE norm IS NOT NULL;
+
+-- Chat requests per UTC day, so the chat can stop itself inside Cloudflare's free allowance.
+CREATE TABLE IF NOT EXISTS chat_usage (
+  day  TEXT PRIMARY KEY,                     -- YYYY-MM-DD, UTC (Cloudflare's limits reset at 00:00 UTC)
+  n    INTEGER NOT NULL
+);

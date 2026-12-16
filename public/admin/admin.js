@@ -31,6 +31,23 @@
       },
       hidden: ['resume_key', 'resume_type'],
     },
+    chats: {
+      cols: [['updated_at', 'Last message'], ['name', 'Visitor'], ['phone', 'Phone'], ['where', 'Where'], ['first_question', 'First question'], ['interests', 'Interested in'], ['messages', 'Msgs'], ['status', 'Status']],
+      search: ['ref', 'name', 'phone', 'email', 'location', 'city', 'country', 'interests', 'first_question', 'page', 'lead_id'],
+      labels: {
+        ref: 'Chat', created_at: 'Started (IST)', updated_at: 'Last message (IST)', name: 'Name', phone: 'Phone / WhatsApp', email: 'Email',
+        location: 'Location (they typed)', country: 'Country (approx)', city: 'City (approx)', interests: 'Interested in', lead_id: 'Lead ID',
+        page: 'Opened on page', referrer: 'Referrer', utm_source: 'UTM source', utm_campaign: 'UTM campaign', messages: 'Visitor messages',
+        unanswered: 'Not answered by bot', first_question: 'First question', status: 'Status',
+      },
+      hidden: ['id', 'admin_notes', 'utm', 'lead_step', 'lead_asked'],
+    },
+    questions: {
+      cols: [['last_asked', 'Last asked'], ['example', 'Question'], ['asked', 'Times'], ['visitors', 'Visitors'], ['topic', 'Matched topic'], ['status', 'Bot']],
+      search: ['example', 'norm', 'topic', 'entry_id'],
+      key: 'norm',
+      noSelect: true,
+    },
     jobs: {
       cols: [['title', 'Role'], ['team', 'Team'], ['location', 'Location'], ['job_type', 'Type'], ['openings', 'Openings'], ['is_open', 'Status']],
       search: ['title', 'team', 'location', 'slug'],
@@ -119,7 +136,7 @@
   async function loadSummary() {
     const s = await api('summary');
     state.summary = s;
-    const stats = [[s.newLeads, 'New leads'], [s.leads, 'All leads'], [s.newApplications, 'New applications'], [s.applications, 'All applications'], [s.openRoles, 'Open roles']];
+    const stats = [[s.newLeads, 'New leads'], [s.leads, 'All leads'], [s.chats, 'Chats'], [s.chatLeads, 'Leads from chat'], [s.unansweredQuestions, 'Unanswered questions'], [`${s.chatToday} / ${s.chatLimit}`, 'Chat requests today (UTC)'], [s.newApplications, 'New applications'], [s.openRoles, 'Open roles']];
     $('#stats').replaceChildren(...stats.map(([n, l]) => el('div', { class: 'stat' }, el('b', {}, String(n)), el('span', {}, l))));
     document.querySelectorAll('[data-count]').forEach((b) => { b.textContent = s[b.dataset.count] ? String(s[b.dataset.count]) : ''; });
   }
@@ -128,9 +145,16 @@
     state.tab = tab;
     document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     const filter = $('#filter');
-    const statuses = tab === 'leads' ? state.summary?.leadStatuses : tab === 'applications' ? state.summary?.applicationStatuses : ['Open', 'Closed'];
+    const statuses = {
+      leads: state.summary?.leadStatuses,
+      applications: state.summary?.applicationStatuses,
+      chats: state.summary?.chatStatuses,
+      questions: ['Unanswered', 'Sometimes answered', 'Answered'],
+    }[tab] || ['Open', 'Closed'];
     filter.replaceChildren(el('option', { value: '' }, 'All statuses'), ...(statuses || []).map((s) => el('option', { value: s }, s)));
     $('#csv').hidden = tab === 'jobs';
+    $('#csv-msgs').hidden = tab !== 'chats';
+    $('#q').placeholder = { chats: 'Search name, phone, place, question, interest…', questions: 'Search questions or topics…' }[tab] || 'Search name, phone, email, company…';
     $('#add-role').hidden = tab !== 'jobs';
     state.selected.clear();
     syncSelection();
@@ -157,7 +181,7 @@
     const all = el('input', { type: 'checkbox', 'aria-label': 'Select all',
       onclick: (e) => { e.stopPropagation(); rows.forEach((r) => (e.target.checked ? state.selected.add(keyOf(r)) : state.selected.delete(keyOf(r)))); render(); } });
     all.checked = rows.length > 0 && rows.every((r) => state.selected.has(keyOf(r)));
-    $('#table thead').replaceChildren(el('tr', {}, el('th', { class: 'sel' }, all), conf.cols.map(([, l]) => el('th', {}, l)), state.tab === 'jobs' ? el('th', {}, '') : []));
+    $('#table thead').replaceChildren(el('tr', {}, conf.noSelect ? [] : el('th', { class: 'sel' }, all), conf.cols.map(([, l]) => el('th', {}, l)), state.tab === 'jobs' ? el('th', {}, '') : []));
     $('#table tbody').replaceChildren(...rows.map((r) => {
       const box = el('input', { type: 'checkbox', 'aria-label': 'Select row',
         onclick: (e) => { e.stopPropagation(); if (e.target.checked) state.selected.add(keyOf(r)); else state.selected.delete(keyOf(r)); syncSelection(); e.target.closest('tr').classList.toggle('is-selected', e.target.checked); } });
@@ -165,8 +189,11 @@
       const cells = [el('td', { class: 'sel', onclick: (e) => e.stopPropagation() }, box), ...conf.cols.map(([k]) => {
         if (k === 'status') return el('td', {}, el('span', { class: `pill pill--${String(r.status).replace(/\s/g, '')}` }, r.status));
         if (k === 'is_open') return el('td', {}, el('span', { class: `pill pill--${r.is_open ? 'open' : 'closed'}` }, r.is_open ? 'Open' : 'Closed'));
+        if (k === 'where') return el('td', { class: 'wrap' }, r.location || [r.city, r.country].filter(Boolean).join(', '));
+        if (k === 'first_question') return el('td', { class: 'wrap clip' }, String(r[k] ?? ''));
         return el('td', { class: 'wrap' }, String(r[k] ?? ''));
       })];
+      if (conf.noSelect) cells.shift();
       if (state.tab === 'jobs') {
         cells.push(el('td', {}, el('button', {
           type: 'button',
@@ -182,6 +209,8 @@
         }, r.is_open ? 'Close role' : 'Reopen')));
         return el('tr', { class: box.checked ? 'is-selected' : '', onclick: () => openRole(r.slug) }, cells);
       }
+      if (state.tab === 'chats') return el('tr', { class: box.checked ? 'is-selected' : '', onclick: () => openChat(r.id).catch(() => toast('Could not open the chat')) }, cells);
+      if (state.tab === 'questions') return el('tr', { title: 'Open a conversation that asked this', onclick: () => openChat(r.last_session).catch(() => toast('Could not open the chat')) }, cells);
       return el('tr', { class: box.checked ? 'is-selected' : '', onclick: () => openDetail(r) }, cells);
     }));
     $('#empty').hidden = rows.length > 0;
@@ -195,13 +224,13 @@
     b.textContent = `Delete ${n} selected`;
   }
 
-  const NOUN = { leads: ['lead', 'leads'], applications: ['application', 'applications'], jobs: ['role', 'roles'] };
+  const NOUN = { leads: ['lead', 'leads'], applications: ['application', 'applications'], jobs: ['role', 'roles'], chats: ['conversation', 'conversations'] };
 
   /** Permanent delete, after a plain confirmation. Applications take their CV with them. */
   async function removeRows(table, ids) {
     const [one, many] = NOUN[table];
     const what = ids.length === 1 ? `this ${one}` : `${ids.length} ${many}`;
-    const extra = table === 'applications' ? ' Their CVs are deleted too.' : '';
+    const extra = table === 'applications' ? ' Their CVs are deleted too.' : table === 'chats' ? ' Every message in them is deleted too. Leads already created stay in Leads.' : '';
     if (!window.confirm(`Delete ${what} permanently?${extra} This cannot be undone.`)) return false;
     const d = await api('delete', { table, ids });
     toast(`Deleted ${d.removed} ${d.removed === 1 ? one : many}`);
@@ -215,6 +244,7 @@
   /* ---------- detail ---------- */
   function openDetail(r) {
     state.current = r;
+    $('#transcript').hidden = true;
     const isLead = state.tab === 'leads';
     const conf = TABS[state.tab];
     $('#drawer-title').textContent = `${r.name || 'Unnamed'} · ${r.id}`;
@@ -283,7 +313,81 @@
     ['benefits', 'What they get', 'lines', 'One per line (optional)'], ['sort', 'Order on the page', 'number', 'Lower shows first'],
   ];
 
+  /* ---------- chat: the whole conversation ---------- */
+  const contactButtons = (r) => {
+    const out = [];
+    const phone = digits(r.phone);
+    if (phone) {
+      const full = phone.length === 10 ? `91${phone}` : phone;
+      out.push(el('a', { class: 'btn btn--ghost', href: `tel:+${full}` }, 'Call'));
+      out.push(el('a', { class: 'btn btn--ghost', href: `https://wa.me/${full}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'));
+    }
+    if (r.email) out.push(el('a', { class: 'btn btn--ghost', href: `mailto:${r.email}` }, 'Email'));
+    return out;
+  };
+
+  const KIND_NOTE = { detail: 'contact detail', fallback: 'not answered', prompt: 'asked for details', chat: '' };
+
+  async function openChat(id) {
+    const d = await api(`chat?id=${encodeURIComponent(id)}`);
+    const s = d.session;
+    state.current = s;
+    $('#drawer-title').textContent = `${s.name || 'Anonymous visitor'} · ${s.ref}`;
+
+    const select = el('select', { 'aria-label': 'Status' }, state.summary.chatStatuses.map((x) => el('option', { value: x, selected: x === s.status }, x)));
+    const notes = el('textarea', { placeholder: 'Your notes on this conversation (only the team sees these)' });
+    notes.value = s.admin_notes || '';
+    const refreshRow = (patch) => { const row = state.rows.find((x) => x.id === s.id); if (row) Object.assign(row, patch); render(); loadSummary(); };
+    const actions = [
+      el('div', { class: 'row' }, select, el('button', {
+        type: 'button', class: 'btn btn--dark',
+        onclick: async () => { await api('status', { table: 'chats', id: s.id, status: select.value }); toast('Status saved'); refreshRow({ status: select.value }); },
+      }, 'Save status')),
+    ];
+    const contact = contactButtons(s);
+    if (s.lead_id) contact.push(el('button', { type: 'button', class: 'btn btn--dark', onclick: () => { closeDrawer(); loadTab('leads').then(() => { $('#q').value = s.lead_id; render(); }); } }, `Open lead ${s.lead_id}`));
+    if (contact.length) actions.push(el('div', { class: 'row' }, contact));
+    actions.push(el('label', {}, 'Team notes'), notes, el('div', { class: 'row' }, el('button', {
+      type: 'button', class: 'btn btn--ghost',
+      onclick: async () => { await api('notes', { table: 'chats', id: s.id, notes: notes.value }); toast('Notes saved'); refreshRow({ admin_notes: notes.value }); },
+    }, 'Save notes')));
+    actions.push(el('div', { class: 'danger-zone' },
+      el('span', {}, 'Delete this conversation and every message in it.'),
+      el('button', { type: 'button', class: 'btn btn--danger', onclick: () => removeRows('chats', [s.id]).catch(() => toast('Could not delete')) }, 'Delete')));
+    $('#actions').replaceChildren(...actions);
+
+    const t = $('#transcript');
+    t.replaceChildren(
+      el('h3', {}, `Conversation · ${d.messages.length} messages`),
+      ...d.messages.map((m) => {
+        const note = m.role === 'visitor' && m.kind === 'question'
+          ? (m.answered ? (m.topic ? `answered · ${m.topic}` : 'answered') : 'not answered')
+          : KIND_NOTE[m.kind] ?? '';
+        return el('div', { class: `msg msg--${m.role}${m.role === 'visitor' && m.answered === 0 ? ' is-miss' : ''}` },
+          el('p', {}, m.text),
+          el('small', {}, [m.role === 'visitor' ? (s.name || 'Visitor') : 'Bot', m.at.slice(11, 16), note].filter(Boolean).join(' · ')));
+      }),
+    );
+    t.hidden = false;
+
+    const conf = TABS.chats;
+    let interests = {};
+    try { interests = JSON.parse(s.interests || '{}'); } catch { /* none */ }
+    let utm = {};
+    try { utm = JSON.parse(s.utm || '{}'); } catch { /* none */ }
+    const shown = { ...s, interests: Object.entries(interests).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`).join(', '), utm_source: utm.utmSource, utm_campaign: utm.utmCampaign };
+    const items = Object.entries(shown).filter(([k, v]) => conf.labels[k] && !conf.hidden.includes(k) && v !== null && v !== undefined && String(v).trim() !== '');
+    $('#fields').replaceChildren(...items.flatMap(([k, v]) => {
+      const url = safeUrl(v);
+      return [el('dt', {}, conf.labels[k] || k), el('dd', {}, url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, String(v)) : String(v))];
+    }));
+    $('#drawer').hidden = false;
+    t.scrollTop = t.scrollHeight;
+    $('#close').focus();
+  }
+
   async function openRole(slug) {
+    $('#transcript').hidden = true;
     let role = { is_open: 1, openings: 1, sort: 0, duties: [], skills: [], benefits: [] };
     if (slug) role = (await api(`role?slug=${encodeURIComponent(slug)}`)).role;
     state.current = role;

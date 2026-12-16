@@ -37,6 +37,8 @@ export const navLinks = [
   { to: '/ai-automation', label: 'AI & Automation' },
   { to: '/work', label: 'Our Work' },
   { to: '/solutions', label: 'How We Work' },
+  { to: '/funnels', label: 'Sales Funnels' },
+  { to: '/answers', label: 'Ask Us Anything' },
   { to: '/industries', label: 'Industries' },
   { to: '/locations', label: 'Where We Work' },
   { to: '/products', label: 'Products' },
@@ -97,6 +99,10 @@ export const policies = [
       {
         title: 'Data security',
         body: 'Your information is held on secure, access-controlled infrastructure, and only the people who need it to deliver your project can reach it.',
+      },
+      {
+        title: 'Website chat',
+        body: 'When you use the chat on this website, the messages you send and the replies you get are saved, along with the page you were on and an approximate country and city from your connection. If you choose to leave your name, phone, email and location, our team uses them only to get back to you about your enquiry. The chat answers from our own website content and is not sent to any outside AI service. Ask us and we will delete a conversation.',
       },
       {
         title: 'Data use',

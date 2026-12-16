@@ -1,0 +1,201 @@
+/* Website chatbot. Bottom-right; the chapter pill owns the bottom centre. */
+.cmchat {
+  --cm-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --cm-smooth: cubic-bezier(.22, 1, .36, 1);
+  position: fixed; right: clamp(14px, 2vw, 26px); bottom: clamp(14px, 2.4vh, 24px); z-index: 950;
+  font-family: var(--e-sans); color: var(--e-ink);
+}
+body.is-locked .cmchat:not(.is-open) { opacity: 0; visibility: hidden; }
+/* Above the site nav while open (on phones the panel is the whole screen), below modals. */
+.cmchat.is-open { z-index: 1050; }
+
+/* ---------------------------------------------------------------- bubble */
+.cmchat__bubble {
+  position: relative; display: inline-flex; align-items: center; gap: 0; height: 60px; min-width: 60px; padding: 0 9px;
+  float: right; border: 0; border-radius: 999px; cursor: pointer; isolation: isolate;
+  background: var(--e-ink); color: var(--e-cream); font: 500 .78rem/1 var(--e-sans); letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: 0 16px 38px -14px rgba(18, 17, 14, .6), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  animation: cmchat-pop .8s var(--cm-spring) both;
+  transition: transform .45s var(--cm-spring), box-shadow .4s, gap .45s var(--cm-smooth), padding .45s var(--cm-smooth);
+}
+.cmchat__bubble:hover { transform: translateY(-3px) scale(1.03); gap: .6rem; padding: 0 1.15rem 0 9px; box-shadow: 0 22px 44px -16px rgba(18, 17, 14, .7); }
+.cmchat__bubble:active { transform: scale(.95); }
+.cmchat__bubble:focus-visible { outline: 3px solid var(--e-lime); outline-offset: 3px; }
+@keyframes cmchat-pop { 0% { opacity: 0; transform: scale(.2) rotate(-25deg); } 100% { opacity: 1; transform: none; } }
+
+.cmchat__icon {
+  width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: var(--e-lime); color: var(--e-ink); font-size: 1.15rem;
+  transition: transform .6s var(--cm-spring);
+}
+.cmchat__icon svg { width: 24px; height: 26px; }
+.cmchat__bubble:not(:hover) .cmchat__icon svg { animation: cmchat-sail 5s ease-in-out infinite; }
+.cmchat__bubble:hover .cmchat__icon { transform: rotate(-12deg) scale(1.06); }
+@keyframes cmchat-sail { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-6deg); } 50% { transform: translateY(0) rotate(0); } 75% { transform: translateY(1px) rotate(4deg); } }
+
+/* The label slides out on hover. */
+.cmchat__label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .5s var(--cm-smooth), opacity .3s; }
+.cmchat__bubble:hover .cmchat__label { max-width: 140px; opacity: 1; }
+
+/* A soft radar ping every few seconds: alive, never loud. */
+.cmchat__ring { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+.cmchat__ring::before, .cmchat__ring::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--e-lime);
+  opacity: 0; animation: cmchat-ping 4.5s var(--cm-smooth) infinite 1.2s;
+}
+.cmchat__ring::after { animation-delay: 1.6s; }
+.cmchat.is-open .cmchat__ring { display: none; }
+@keyframes cmchat-ping { 0% { opacity: .65; transform: scale(1); } 35%, 100% { opacity: 0; transform: scale(1.45); } }
+
+.cmchat__badge {
+  position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center;
+  border-radius: 999px; background: #ff5a3c; color: #fff; font: 600 .7rem/1 var(--e-sans); letter-spacing: 0;
+  box-shadow: 0 0 0 3px var(--e-paper); animation: cmchat-pop .5s var(--cm-spring) both;
+}
+.cmchat__bubble.has-news .cmchat__icon { animation: cmchat-wiggle 1.2s ease-in-out 2; }
+@keyframes cmchat-wiggle { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(10deg); } 45% { transform: rotate(-6deg); } 60% { transform: rotate(3deg); } }
+
+/* ---------------------------------------------------------------- nudge */
+.cmchat__tease {
+  position: absolute; right: 0; bottom: 74px; width: max-content; max-width: 270px; padding: .75rem 2.1rem .75rem .75rem;
+  display: flex; align-items: center; gap: .6rem; text-align: left;
+  border: 1px solid var(--e-line); border-radius: 18px 18px 4px 18px; background: var(--e-cream); color: var(--e-ink);
+  font: 400 .9rem/1.4 var(--e-sans); cursor: pointer; box-shadow: 0 18px 40px -22px rgba(18, 17, 14, .5);
+  transform-origin: bottom right; animation: cmchat-rise .6s var(--cm-spring) both;
+  transition: transform .3s var(--cm-smooth);
+}
+.cmchat__tease:hover { transform: translateY(-2px); }
+.cmchat__tease-av { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--e-ink); color: var(--e-lime); }
+.cmchat__tease-av svg { width: 17px; height: 18px; }
+.cmchat__tease-x { position: absolute; top: .3rem; right: .6rem; color: var(--e-ink-3); font-size: 1.15rem; line-height: 1; padding: .2rem; }
+@keyframes cmchat-rise { from { opacity: 0; transform: translateY(14px) scale(.85); } to { opacity: 1; transform: none; } }
+
+/* ---------------------------------------------------------------- panel */
+.cmchat__panel {
+  position: absolute; right: 0; bottom: 74px; width: min(392px, calc(100vw - 28px)); height: min(620px, calc(100vh - 110px));
+  display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--e-line); border-radius: 24px;
+  background: var(--e-paper); box-shadow: 0 34px 90px -30px rgba(18, 17, 14, .55);
+  transform-origin: bottom right; animation: cmchat-open .55s var(--cm-smooth) both;
+}
+@keyframes cmchat-open {
+  0% { opacity: 0; transform: translateY(20px) scale(.6); filter: blur(6px); border-radius: 40px; }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+.cmchat__head { position: relative; display: flex; align-items: center; gap: .7rem; padding: .9rem .9rem .9rem 1rem; background: var(--e-ink); color: var(--e-cream); overflow: hidden; }
+/* A slow lime glow drifting behind the header. */
+.cmchat__head::before {
+  content: ''; position: absolute; width: 180px; height: 180px; left: -60px; top: -110px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(227, 234, 60, .35), transparent 70%); animation: cmchat-drift 9s ease-in-out infinite alternate; pointer-events: none;
+}
+@keyframes cmchat-drift { to { transform: translate(230px, 40px); } }
+.cmchat__head > * { position: relative; }
+.cmchat__who b { display: block; font-weight: 600; font-size: 1rem; }
+.cmchat__who small { display: block; margin-top: .15rem; font-size: .75rem; color: rgba(255, 252, 248, .7); }
+.cmchat__status-typing { color: var(--e-lime); }
+.cmchat__avatar { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--e-lime); color: var(--e-ink); }
+.cmchat__avatar svg { width: 23px; height: 25px; animation: cmchat-sail 5s ease-in-out infinite; }
+.cmchat__online { position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 2px var(--e-ink); }
+.cmchat__online::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #3ddc84; animation: cmchat-ping 2.4s ease-out infinite; }
+.cmchat__wa, .cmchat__close {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .1); color: var(--e-cream); cursor: pointer; font-size: 1rem; text-decoration: none;
+  transition: background-color .25s, transform .35s var(--cm-spring);
+}
+.cmchat__wa { margin-left: auto; font-size: 1.15rem; }
+.cmchat__wa:hover { background: #25d366; transform: scale(1.08); }
+.cmchat__close:hover { background: rgba(255, 255, 255, .2); transform: rotate(90deg); }
+
+/* ---------------------------------------------------------------- messages */
+.cmchat__list { flex: 1; overflow-y: auto; padding: .8rem .85rem .5rem; display: flex; flex-direction: column; gap: .55rem; overscroll-behavior: contain; scrollbar-width: thin; }
+.cmchat__day { align-self: center; margin: 0 0 .3rem; padding: .25rem .7rem; border-radius: 999px; background: rgba(18, 17, 14, .05); color: var(--e-ink-3); font-size: .7rem; letter-spacing: .03em; }
+
+.cmchat__msg { display: flex; align-items: flex-start; gap: .45rem; max-width: 92%; }
+.cmchat__msg .cmchat__mini { margin-top: 4px; }
+.cmchat__msg.is-grouped { margin-bottom: -.3rem; }
+.cmchat__msg--bot { align-self: flex-start; animation: cmchat-in-left .45s var(--cm-smooth) both; }
+.cmchat__msg--me { align-self: flex-end; justify-content: flex-end; animation: cmchat-in-right .4s var(--cm-spring) both; }
+@keyframes cmchat-in-left { from { opacity: 0; transform: translate(-10px, 8px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes cmchat-in-right { from { opacity: 0; transform: translate(10px, 8px) scale(.9); } to { opacity: 1; transform: none; } }
+
+.cmchat__mini { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--e-ink); color: var(--e-lime); }
+.cmchat__mini svg { width: 14px; height: 15px; }
+.cmchat__mini.is-ghost { visibility: hidden; }
+.cmchat__body { min-width: 0; }
+.cmchat__msg p { margin: 0; padding: .68rem .9rem; border-radius: 18px; font-size: .92rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmchat__msg--bot p { background: var(--e-cream); border: 1px solid var(--e-line); border-bottom-left-radius: 6px; }
+.cmchat__msg--me p { background: var(--e-ink); color: var(--e-cream); border-bottom-right-radius: 6px; }
+.cmchat__msg.is-error p { border-color: #e8b4a8; background: #fff6f2; }
+
+.cmchat__links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .45rem; }
+.cmchat__links a {
+  display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: 999px;
+  background: var(--e-lime); color: var(--e-ink); font-size: .8rem; font-weight: 500; text-decoration: none;
+  transition: transform .3s var(--cm-spring), box-shadow .3s;
+}
+.cmchat__links a:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(18, 17, 14, .5); }
+.cmchat__links a.is-wa { background: #25d366; color: #fff; }
+
+.cmchat__chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+.cmchat__chips button {
+  padding: .5rem .8rem; border: 1px solid var(--e-line); border-radius: 999px; background: var(--e-paper); color: var(--e-ink);
+  font: 400 .83rem/1.3 var(--e-sans); text-align: left; cursor: pointer;
+  animation: cmchat-chip .45s var(--cm-spring) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  transition: background-color .2s, border-color .2s, transform .3s var(--cm-spring);
+}
+.cmchat__chips button:hover { background: var(--e-lime); border-color: var(--e-lime); transform: translateY(-2px); }
+.cmchat__chips button:active { transform: scale(.96); }
+.cmchat__chips button.is-primary { background: var(--e-ink); border-color: var(--e-ink); color: var(--e-cream); }
+.cmchat__chips button.is-primary:hover { background: #000; }
+@keyframes cmchat-chip { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: none; } }
+
+.cmchat__typing { display: inline-flex; gap: 5px; padding: .85rem 1rem; border: 1px solid var(--e-line); border-radius: 18px; border-bottom-left-radius: 6px; background: var(--e-cream); }
+.cmchat__typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--e-ink-3); animation: cmchat-dot 1.1s infinite ease-in-out; }
+.cmchat__typing span:nth-child(2) { animation-delay: .15s; }
+.cmchat__typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes cmchat-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
+
+/* A little confetti when someone leaves their details. */
+.cmchat__party { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cmchat__party i {
+  position: absolute; left: 50%; bottom: 30%; width: 8px; height: 12px; border-radius: 2px;
+  background: hsl(calc(var(--k) * 40 + 50) 85% 58%);
+  animation: cmchat-confetti 1.6s var(--cm-smooth) forwards;
+  --x: calc((var(--k) - 9) * 22px);
+}
+.cmchat__party i:nth-child(3n) { background: var(--e-lime); }
+@keyframes cmchat-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), calc(-220px - var(--k) * 8px)) rotate(calc(var(--k) * 70deg)); }
+}
+
+/* ---------------------------------------------------------------- input */
+.cmchat__form { display: flex; gap: .5rem; padding: .65rem .75rem; border-top: 1px solid var(--e-line); background: var(--e-cream); }
+.cmchat__form input {
+  flex: 1; min-width: 0; height: 46px; padding: 0 1rem; border: 1px solid var(--e-line); border-radius: 999px;
+  background: var(--e-paper); color: var(--e-ink); font: 400 16px var(--e-sans); outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.cmchat__form input:focus { border-color: var(--e-ink-3); box-shadow: 0 0 0 4px rgba(227, 234, 60, .45); }
+.cmchat__form button {
+  width: 46px; height: 46px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: var(--e-ink); color: var(--e-lime); font-size: 1.1rem; cursor: pointer; transition: transform .35s var(--cm-spring), opacity .2s;
+}
+.cmchat__form button:not(:disabled):hover { transform: rotate(-20deg) scale(1.08); }
+.cmchat__form button:not(:disabled):active { transform: translateX(4px) scale(.92); }
+.cmchat__form button:disabled { opacity: .3; cursor: default; }
+.cmchat__foot { margin: 0; padding: .3rem .9rem .55rem; background: var(--e-cream); color: var(--e-ink-3); font-size: .7rem; text-align: center; }
+.cmchat__foot a { color: inherit; }
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 640px) {
+  .cmchat__bubble { height: 56px; min-width: 56px; padding: 0 7px; }
+  .cmchat__bubble:hover { gap: 0; padding: 0 7px; }
+  .cmchat__bubble:hover .cmchat__label { max-width: 0; opacity: 0; }
+  .cmchat__tease { bottom: 68px; max-width: calc(100vw - 40px); }
+  .cmchat.is-open { inset: 0; }
+  .cmchat.is-open .cmchat__bubble { display: none; }
+  .cmchat__panel { position: fixed; inset: 0; width: 100%; height: 100%; border-radius: 0; border: 0; transform-origin: bottom center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmchat *, .cmchat *::before, .cmchat *::after, .cmchat__bubble { animation: none !important; transition: none !important; }
+}

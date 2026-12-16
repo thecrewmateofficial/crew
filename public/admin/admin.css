@@ -108,3 +108,22 @@ tr.is-selected td { background: #FBFAF6; }
 .roleform .check { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
 .roleform .check input { width: auto; }
 @media (max-width: 560px) { .roleform .two { grid-template-columns: 1fr; } }
+
+/* Chat transcript in the drawer */
+.transcript { display: flex; flex-direction: column; gap: .5rem; max-height: 55vh; overflow-y: auto; margin: 0 0 1.2rem; padding: .9rem; border: 1px solid #e4dfd4; border-radius: 12px; background: #fff; }
+.transcript h3 { margin: 0 0 .3rem; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6b675e; }
+.transcript .msg { max-width: 85%; }
+.transcript .msg p { margin: 0; padding: .55rem .75rem; border-radius: 12px; white-space: pre-wrap; font-size: .9rem; line-height: 1.45; }
+.transcript .msg small { display: block; margin-top: .2rem; font-size: .72rem; color: #8a857a; }
+.transcript .msg--bot { align-self: flex-start; }
+.transcript .msg--bot p { background: #f4f1ea; border-bottom-left-radius: 3px; }
+.transcript .msg--visitor { align-self: flex-end; text-align: right; }
+.transcript .msg--visitor p { background: #12110e; color: #fbf8f2; border-bottom-right-radius: 3px; text-align: left; }
+.transcript .msg--visitor.is-miss p { box-shadow: 0 0 0 2px #e0614f; }
+td.clip { max-width: 320px; }
+.pill--Lead { background: #e3ea3c; color: #12110e; }
+.pill--Unanswered { background: #fde3df; color: #9b2c1f; }
+.pill--Sometimesanswered { background: #fff1cc; color: #7a5600; }
+.pill--Answered { background: #dcf3e3; color: #1d6b3a; }
+.pill--Followedup { background: #dbe8ff; color: #1f4b99; }
+.pill--Notrelevant { background: #eee; color: #666; }
