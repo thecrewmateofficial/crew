@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { markets, marketLabel, marketsIn, tiers } from '../../data/markets';
 import { solutions } from '../../data/solutions';
 import { industries } from '../../data/industries';
+import { funnels } from '../../data/funnels';
 import { Label, Display, Faq, FinalCta, Arrow } from '../x/Blocks';
 import PageMeta from '../seo/PageMeta';
 import { SITE_URL } from '../../data/site';
@@ -37,19 +38,37 @@ const HUBS = {
   },
   solutions: {
     path: '/solutions',
-    seoTitle: 'How to Work With Us: Teams, Builds & White Label | Crewmate',
+    seoTitle: 'Development & Marketing Services: Ways to Work With Us | Crewmate',
     description:
-      'Seven ways to work with Crewmate: outsourcing, dedicated teams, white-label builds, SaaS and MVP development, CRM and ERP, and WhatsApp automation.',
+      'Start over tea, then build or grow: freelance developers and marketers, outsourced teams, SaaS, CRM, fractional CMO, SEO, funnels and white label.',
     keywords:
-      'software development outsourcing, dedicated development team, white label development, SaaS development company, MVP development, custom CRM development, WhatsApp business automation',
+      'software development outsourcing, dedicated development team, white label development, SaaS development company, outsource digital marketing, outsourced CMO, fractional CMO, sales funnel setup, SEO services, hire developers, outsource developer team, hire freelance marketers, guerrilla marketing agency, white label SEO, performance marketing agency',
     hero: ['Ways to', { t: 'work with us', i: true }],
-    lede: 'Seven ways in, depending on what you need: a team, a build, a product, or a partner your clients never see.',
+    lede: 'Build the product or grow the business, or both: a team, a build, a marketing department or a partner your clients never see.',
     intro:
-      'Our three crews describe what we do. These pages describe how the arrangement works, because that is usually the real question. Whether you need a team you can direct, a fixed-scope build, a product taken from idea to paying customers, or a partner who stays invisible behind your agency, the engagement is shaped differently and should be explained differently.',
+      'Our three crews describe what we do. These pages describe how the arrangement works, because that is usually the real question. Some are about building — a team you direct, a fixed-scope project, a product taken to paying customers. Some are about growing — a CMO, a marketing team, a funnel, search, or a campaign people talk about. And some are for agencies who want either, invisibly, under their own brand.',
     faqs: [
-      { q: 'Which of these do most clients start with?', a: 'A fixed-scope project, usually a small one. It is the cheapest way for both sides to find out whether this works before anyone commits to a retainer.' },
+      { q: 'Which of these do most clients start with?', a: 'A fixed-scope project, usually a small one — a website, a funnel or a marketing audit. It is the cheapest way for both sides to find out whether this works before anyone commits to a retainer.' },
+      { q: 'Can one team really do both development and marketing?', a: 'That is the point of Crewmate. The people who build the page are the people who run the ads to it and set up the follow-up, so nothing is lost between vendors.' },
       { q: 'Can we move between them?', a: 'Routinely. Many clients start with one project and move onto a dedicated team once the roadmap is longer than a single build.' },
       { q: 'Do you work with agencies as well as end clients?', a: 'Yes. White-label work for agencies is a significant part of what we do, and your client never learns we exist.' },
+    ],
+  },
+  funnels: {
+    path: '/funnels',
+    seoTitle: 'Sales Funnels by Business Type, Done For You | Crewmate',
+    description:
+      'One-time, done-for-you sales funnels shaped for coaches, institutes, real estate, clinics, restaurants, ecommerce and B2B. Built once, yours to keep.',
+    keywords:
+      'sales funnel setup, done for you sales funnel, funnel for coaches, real estate lead funnel, clinic booking funnel, ecommerce funnel, B2B lead generation funnel, admission funnel for institutes',
+    hero: ['A funnel shaped', { t: 'like your business', i: true }],
+    lede: 'A coach, a clinic and a builder do not sell the same way. Pick yours and see the funnel we would build.',
+    intro:
+      'Every funnel has the same bones — attention, an offer, capture, follow-up, a close and tracking — but the shape changes completely with the business. A coach sells trust through a free training; an institute fills batches through demo classes and counsellors; a builder needs site visits; a clinic needs bookings and recalls. Each page below sets out the funnel for one kind of business, stage by stage. We build it once, for a fixed price, and hand it over in your accounts.',
+    faqs: [
+      { q: 'Is this a one-time payment?', a: 'Yes, for the build. Tools such as hosting, CRM and WhatsApp are paid directly by you. Running traffic to the funnel is optional and separate.' },
+      { q: 'My business is not listed. Can you still build a funnel?', a: 'Yes. These are the shapes we see most often; the sales funnel setup page covers the general service, and we will design the shape for yours.' },
+      { q: 'How long does a build take?', a: 'Usually two to four weeks from sign-off, including testing with real sign-ups.' },
     ],
   },
   industries: {
@@ -71,10 +90,19 @@ const HUBS = {
   },
 };
 
+/* /solutions is split into what we build and how we grow it. */
+const SOLUTION_GROUPS = [
+  { key: 'start', label: 'Start here', title: <>A cup of tea <em>and a plan.</em></>, blurb: 'Before anything is built or bought, we come to you and figure out what your business actually needs.' },
+  { key: 'build', label: 'Build', title: <>Software, teams <em>and systems.</em></>, blurb: 'Products, platforms and the people to build them: outsourced, dedicated or white label.' },
+  { key: 'grow', label: 'Grow', title: <>Marketing that <em>sells.</em></>, blurb: 'Strategy, search, ads, funnels and campaigns, run by the same crew that builds the pages.' },
+];
+
+const crumbFor = (kind) => (kind === 'funnels' ? 'Sales funnels' : kind[0].toUpperCase() + kind.slice(1));
+
 export default function HubPage({ kind }) {
   useEditorial();
   const hub = HUBS[kind];
-  const items = kind === 'solutions' ? solutions : kind === 'industries' ? industries : markets;
+  const items = kind === 'solutions' ? solutions : kind === 'industries' ? industries : kind === 'funnels' ? funnels : markets;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -97,10 +125,10 @@ export default function HubPage({ kind }) {
 
   return (
     <div className={`e cm-hub cm-hub--${kind}`}>
-      <PageMeta path={hub.path} title={hub.seoTitle} description={hub.description} keywords={hub.keywords} crumb={kind[0].toUpperCase() + kind.slice(1)} />
+      <PageMeta path={hub.path} title={hub.seoTitle} description={hub.description} keywords={hub.keywords} crumb={crumbFor(kind)} />
       <Helmet><script type="application/ld+json">{JSON.stringify(schema)}</script></Helmet>
 
-      <section className="epage" data-chapter={kind[0].toUpperCase() + kind.slice(1)} aria-labelledby="cm-hub-title">
+      <section className="epage" data-chapter={crumbFor(kind)} aria-labelledby="cm-hub-title">
         <div className="ewrap ecenter epage__in">
           <Display as="h1" id="cm-hub-title" boot className="edisplay--page" lines={hub.hero} />
           <p className="elede epage__lede" data-split>{hub.lede}</p>
@@ -134,11 +162,40 @@ export default function HubPage({ kind }) {
             </div>
           </section>
         ))
+      ) : kind === 'solutions' ? (
+        SOLUTION_GROUPS.map((g, gi) => (
+          <section className={`esec${gi % 2 === 0 ? ' esec--paper2' : ''} cm-hub__band`} key={g.key} data-chapter={g.label} aria-labelledby={`cm-hub-${g.key}`}>
+            <div className="ewrap ewrap--narrow ecenter">
+              <Label n={String(gi + 2).padStart(2, '0')}>{g.label}</Label>
+              <h2 className="etitle etitle--xl" id={`cm-hub-${g.key}`} data-split>{g.title}</h2>
+              <p className="elede" data-split data-delay="0.1">{g.blurb}</p>
+            </div>
+            <div className="ewrap cm-hub__grid cm-hub__grid--wide">
+              {solutions.filter((s) => (s.group || 'build') === g.key).map((it) => (
+                <Link to={`/solutions/${it.slug}`} className="cm-hub__card cm-hub__card--wide" key={it.slug} data-rise data-cursor="hover">
+                  <span className="cm-hub__n">( {it.n} )</span>
+                  <b>{it.name}</b>
+                  <small>{it.lede}</small>
+                  <span className="cm-hub__go">Explore <Arrow /></span>
+                </Link>
+              ))}
+            </div>
+            {g.key === 'grow' && (
+              <div className="ewrap ecenter cm-places" data-rise>
+                <p className="cm-places__lead">Funnels by business type</p>
+                <ul className="cm-places__list">
+                  {funnels.map((f) => <li key={f.slug}><Link to={`/funnels/${f.slug}`} data-cursor="hover">{f.short}</Link></li>)}
+                  <li><Link to="/funnels" data-cursor="hover">All funnels</Link></li>
+                </ul>
+              </div>
+            )}
+          </section>
+        ))
       ) : (
         <section className="esec esec--paper2 cm-hub__band" data-chapter="All" aria-labelledby="cm-hub-all">
           <div className="ewrap ewrap--narrow ecenter">
             <Label n="02">All {kind}</Label>
-            <h2 className="etitle etitle--xl" id="cm-hub-all" data-split>{kind === 'solutions' ? <>Pick the one that <em>fits.</em></> : <>Where we have <em>real work.</em></>}</h2>
+            <h2 className="etitle etitle--xl" id="cm-hub-all" data-split>{kind === 'funnels' ? <>Pick your <em>business.</em></> : <>Where we have <em>real work.</em></>}</h2>
           </div>
           <div className="ewrap cm-hub__grid cm-hub__grid--wide">
             {items.map((it) => (

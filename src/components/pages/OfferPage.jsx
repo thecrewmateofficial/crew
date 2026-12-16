@@ -4,6 +4,7 @@ import { PiCheckCircleFill } from 'react-icons/pi';
 import { projects } from '../../data/portfolio';
 import { solutionBySlug } from '../../data/solutions';
 import { industryBySlug } from '../../data/industries';
+import { funnelBySlug } from '../../data/funnels';
 import { marketBySlug, marketLabel } from '../../data/markets';
 import { posts } from '../../data/blog';
 import { Label, Display, StartButton, Faq, FinalCta, Arrow } from '../x/Blocks';
@@ -11,6 +12,10 @@ import PageMeta from '../seo/PageMeta';
 import { SITE_URL } from '../../data/site';
 import { useEditorial } from '../../lib/editorial';
 import NotFound from '../common/NotFound';
+
+/* related entries can point at a solution, an industry or a funnel. Solutions
+   win a slug clash ("real-estate" is both an industry and a funnel). */
+const hrefKind = (s) => (solutionBySlug[s] ? 'solutions' : industryBySlug[s] ? 'industries' : 'funnels');
 
 const caseLink = (id) => { const c = posts.find((x) => x.client === id); return c ? `/work/${c.slug}` : '/work'; };
 
@@ -26,11 +31,12 @@ export default function OfferPage({ kind }) {
   useEditorial();
   const { slug } = useParams();
   const isIndustry = kind === 'industries';
-  const page = (isIndustry ? industryBySlug : solutionBySlug)[slug];
+  const isFunnel = kind === 'funnels';
+  const page = (isFunnel ? funnelBySlug : isIndustry ? industryBySlug : solutionBySlug)[slug];
   if (!page) return <NotFound />;
   const path = `/${kind}/${slug}`;
   const work = page.proof.map((id) => projects.find((p) => p.id === id)).filter(Boolean);
-  const related = (page.related || []).map((s) => solutionBySlug[s] || industryBySlug[s]).filter(Boolean);
+  const related = (page.related || []).map((s) => solutionBySlug[s] || industryBySlug[s] || funnelBySlug[s]).filter(Boolean);
   const places = (page.markets || []).map((s) => marketBySlug[s]).filter(Boolean);
 
   /* A Service with an explicit worldwide areaServed: these offers are not
@@ -55,7 +61,7 @@ export default function OfferPage({ kind }) {
 
   return (
     <div className={`e cm-offer cm-offer--${kind}`}>
-      <PageMeta path={path} title={page.seoTitle} description={page.description} keywords={page.keywords} crumb={page.name} parent={{ name: isIndustry ? 'Industries' : 'How we work', path: `/${kind}` }} />
+      <PageMeta path={path} title={page.seoTitle} description={page.description} keywords={page.keywords} crumb={page.name} parent={{ name: isFunnel ? 'Sales funnels' : isIndustry ? 'Industries' : 'How we work', path: `/${kind}` }} />
       <Helmet><script type="application/ld+json">{JSON.stringify(schema)}</script></Helmet>
 
       <section className="epage" data-chapter={page.name} aria-labelledby="cm-offer-title">
@@ -63,7 +69,7 @@ export default function OfferPage({ kind }) {
           <Display as="h1" id="cm-offer-title" boot className="edisplay--page" lines={page.hero} />
           <p className="elede epage__lede" data-split>{page.lede}</p>
           <nav className="ejump" aria-label="On this page" data-rise>
-            <a href="#included">What you get</a>
+            <a href="#included">{isFunnel ? 'The funnel' : 'What you get'}</a>
             <a href="#how">How it works</a>
             {work.length > 0 && <a href="#work">Work</a>}
             <a href="#questions">Questions</a>
@@ -73,7 +79,7 @@ export default function OfferPage({ kind }) {
 
       <section className="esec" data-chapter="The problem" aria-labelledby="cm-offer-intro">
         <div className="ewrap ewrap--narrow ecenter">
-          <Label n="01">{isIndustry ? 'The pattern' : 'The problem'}</Label>
+          <Label n="01">{isIndustry || isFunnel ? 'The pattern' : 'The problem'}</Label>
           <h2 className="esr" id="cm-offer-intro">{page.name}</h2>
           <p className="elede" data-split>{page.intro}</p>
         </div>
@@ -93,8 +99,8 @@ export default function OfferPage({ kind }) {
 
       <section className="esec esec--paper2 ecaps" id="included" data-chapter="What you get" aria-labelledby="cm-offer-inc">
         <div className="ewrap ewrap--narrow ecenter">
-          <Label n="03">What you get</Label>
-          <h2 className="etitle etitle--xl" id="cm-offer-inc" data-split>{isIndustry ? <>What we build <em>for this sector.</em></> : <>Everything that <em>comes with it.</em></>}</h2>
+          <Label n="03">{isFunnel ? 'The funnel' : 'What you get'}</Label>
+          <h2 className="etitle etitle--xl" id="cm-offer-inc" data-split>{isFunnel ? <>Stage by stage, <em>first click to sale.</em></> : isIndustry ? <>What we build <em>for this sector.</em></> : <>Everything that <em>comes with it.</em></>}</h2>
         </div>
         <div className="ewrap ecaps__list">
           {page.included.map((c, i) => (
@@ -106,7 +112,7 @@ export default function OfferPage({ kind }) {
           ))}
         </div>
         <div className="ecenter" data-rise style={{ marginTop: '3.5rem' }}>
-          <StartButton source={`${page.name} page`} requirement={page.name}>Talk to our crew</StartButton>
+          <StartButton source={`${page.name} page`} requirement={page.name}>{isFunnel ? 'Get this funnel built' : 'Talk to our crew'}</StartButton>
         </div>
       </section>
 
@@ -158,7 +164,7 @@ export default function OfferPage({ kind }) {
           {related.length > 0 && (
             <div className={`ewrap cm-others${related.length === 3 ? ' cm-others--three' : ''}`}>
               {related.map((r) => (
-                <Link to={`/${industryBySlug[r.slug] ? 'industries' : 'solutions'}/${r.slug}`} className="cm-other" key={r.slug} data-cursor="hover" data-rise>
+                <Link to={`/${hrefKind(r.slug)}/${r.slug}`} className="cm-other" key={r.slug} data-cursor="hover" data-rise>
                   <span className="cm-other__n">( {r.n} )</span>
                   <b>{r.name}</b>
                   <small>{r.lede}</small>

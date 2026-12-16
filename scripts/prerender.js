@@ -24,16 +24,18 @@ import { jobs } from '../src/data/careers.js';
 import { markets } from '../src/data/markets.js';
 import { solutions } from '../src/data/solutions.js';
 import { industries } from '../src/data/industries.js';
+import { funnels } from '../src/data/funnels.js';
 const ROUTES = [
   '/', '/technology', '/growth', '/ai-automation', '/work', '/products', '/about', '/contact', '/terms',
   '/careers', '/blog', '/campaigns/pookie-couple',
-  '/locations', '/solutions', '/industries',
+  '/locations', '/solutions', '/industries', '/funnels', '/answers',
   ...posts.map((p) => `/work/${p.slug}`),
   ...guides.map((p) => `/blog/${p.slug}`),
   ...jobs.map((j) => `/careers/${j.slug}`),
   ...markets.map((m) => `/locations/${m.slug}`),
   ...solutions.map((s) => `/solutions/${s.slug}`),
   ...industries.map((i) => `/industries/${i.slug}`),
+  ...funnels.map((f) => `/funnels/${f.slug}`),
 ];
 
 /**
@@ -71,9 +73,10 @@ const PAGE_SRC = [
   [/^\/campaigns\/pookie-couple$/, 'src/components/pages/Pookie.jsx'],
   [/^\/careers/, 'src/components/pages/Careers.jsx'],
   [/^\/blog$/, 'src/components/pages/Insights.jsx'],
-  [/^\/(locations|solutions|industries)$/, 'src/components/pages/HubPage.jsx'],
+  [/^\/(locations|solutions|industries|funnels)$/, 'src/components/pages/HubPage.jsx'],
   [/^\/locations\/.+/, 'src/components/pages/MarketPage.jsx'],
-  [/^\/(solutions|industries)\/.+/, 'src/components/pages/OfferPage.jsx'],
+  [/^\/(solutions|industries|funnels)\/.+/, 'src/components/pages/OfferPage.jsx'],
+  [/^\/answers$/, 'src/components/pages/AnswersPage.jsx'],
   [/^\/about$/, 'src/components/pages/About.jsx'],
   [/^\/contact$/, 'src/components/contact/Contact.jsx'],
   [/^\/terms$/, 'src/components/footAlt/Terms.jsx'],
@@ -164,8 +167,8 @@ const today = new Date().toISOString().slice(0, 10);
  */
 const priority = (r) => {
   if (r === '/') return '1.0';
-  if (/^\/(technology|growth|ai-automation|work|locations|solutions|industries|contact)$/.test(r)) return '0.9';
-  if (/^\/(locations|solutions|industries)\//.test(r)) return '0.8';
+  if (/^\/(technology|growth|ai-automation|work|locations|solutions|industries|funnels|answers|contact)$/.test(r)) return '0.9';
+  if (/^\/(locations|solutions|industries|funnels)\//.test(r)) return '0.8';
   if (/^\/work\//.test(r)) return '0.7';
   if (r.split('/').length > 2) return '0.5';
   return '0.6';

@@ -31,7 +31,7 @@ export const tiers = [
   { key: 'tamilnadu', label: 'Tamil Nadu', inPhrase: 'Tamil Nadu', blurb: 'Our home ground. On-site when it helps, and the same team either way.' },
   { key: 'india', label: 'India', inPhrase: 'India', blurb: 'Every major business hub, on Indian hours and Indian billing.' },
   { key: 'middleeast', label: 'Middle East', inPhrase: 'the Middle East', blurb: 'A workday that overlaps yours almost completely, from Dubai to Riyadh.' },
-  { key: 'apac', label: 'Asia Pacific', inPhrase: 'Asia Pacific', blurb: 'Singapore, Malaysia and Australia, two to five hours ahead of our desks.' },
+  { key: 'apac', label: 'Asia Pacific', inPhrase: 'Asia Pacific', blurb: 'Singapore, Malaysia, Australia and New Zealand, two to seven and a half hours ahead of our desks.' },
   { key: 'global', label: 'Europe & the Americas', inPhrase: 'Europe and the Americas', blurb: 'Overlapping mornings, written handovers and work that moves overnight.' },
 ];
 
@@ -49,7 +49,7 @@ const marketList = [
     description:
       'Websites, custom software, CRM and AI automation for Chennai businesses, built by one connected team. Technology, marketing and operations together.',
     keywords:
-      'software development company in Chennai, web development company Chennai, website design Chennai, digital marketing agency Chennai, CRM development Chennai, AI automation Chennai, app development Chennai, SEO company Chennai, IT company Chennai',
+      'software development company in Chennai, web development company Chennai, website design Chennai, digital marketing agency Chennai, guerrilla marketing Chennai, creative campaign agency Chennai, hire developers Chennai, CRM development Chennai, AI automation Chennai, app development Chennai, SEO company Chennai, IT company Chennai',
     hero: ['Your crew', { t: 'in Chennai', i: true }],
     lede: 'We are based here. Technology, marketing and automation for Chennai businesses, built by one team that you can sit down with.',
     intro:
@@ -425,6 +425,147 @@ const marketList = [
     ],
   },
 
+  {
+    slug: 'ahmedabad',
+    tier: 'india',
+    name: 'Ahmedabad',
+    region: 'Gujarat',
+    country: 'India',
+    countryCode: 'IN',
+    presence: 'remote',
+    seoTitle: 'Digital Marketing & Software Company for Ahmedabad | Crewmate',
+    description:
+      'Export-ready websites, B2B lead generation, CRM and digital marketing for Ahmedabad and Gujarat manufacturers, traders and D2C brands.',
+    keywords:
+      'digital marketing agency Ahmedabad, software company Ahmedabad, website development Gujarat, B2B lead generation Gujarat, export marketing India, CRM for manufacturers, D2C marketing Ahmedabad, SEO company Ahmedabad',
+    hero: ['Your crew', { t: 'for Ahmedabad', i: true }],
+    lede: 'Websites, CRM and marketing for Gujarat businesses that sell to trade buyers at home and abroad.',
+    intro:
+      'Ahmedabad runs on manufacturing, textiles, chemicals, pharma and trading, and a lot of it sells to buyers who will never visit Gujarat. For those businesses the website is the export catalogue, the trade-show stand and the first sales call at once. It has to rank for what an importer in Dubai or Rotterdam types, answer the technical questions, and pass every enquiry to someone who replies the same day. That is B2B marketing and a CRM, not a brochure.',
+    sectors: ['Textiles and garments', 'Chemicals, pharma and engineering', 'Exporters and trading houses', 'D2C and consumer brands', 'Education and coaching'],
+    proof: ['insightconsulting', 'vistatech', 'sarancastle'],
+    working: [
+      ['Hours', 'Same time zone, Indian working week.'],
+      ['Language', 'English, with Gujarati and Hindi content reviewed by native speakers where needed.'],
+      ['Billing', 'Indian rupees, GST invoice, UPI or bank transfer.'],
+    ],
+    edge: [
+      { title: 'Export search, not just local', body: 'Product and industry pages built for the queries importers search in the Gulf, Europe and Africa.' },
+      { title: 'Enquiries into a CRM', body: 'IndiaMART, website and trade-show leads in one pipeline, followed up on WhatsApp the same day.' },
+      { title: 'Marketing and systems together', body: 'The catalogue, the ads that drive to it and the CRM that remembers the buyer, from one crew.' },
+    ],
+    faqs: [
+      { q: 'Can you help us get export enquiries?', a: 'Yes, through international SEO on product pages, LinkedIn and targeted search ads in the markets you sell to, with follow-up that does not let a foreign enquiry wait.' },
+      { q: 'We get IndiaMART leads. Can those go into the same system?', a: 'Yes. Marketplace, website and ad leads can land in one CRM so nobody keeps their own spreadsheet.' },
+      { q: 'Do you work on-site in Gujarat?', a: 'We work remotely from Chennai, with video kick-offs and reviews. Most clients find that enough; we can visit for larger projects.' },
+    ],
+  },
+  {
+    slug: 'kolkata',
+    tier: 'india',
+    name: 'Kolkata',
+    region: 'West Bengal',
+    country: 'India',
+    countryCode: 'IN',
+    presence: 'remote',
+    seoTitle: 'Digital Marketing & Web Development for Kolkata | Crewmate',
+    description:
+      'Websites, digital marketing, CRM and automation for Kolkata businesses in education, retail, FMCG distribution and professional services.',
+    keywords:
+      'digital marketing agency Kolkata, website development Kolkata, software company Kolkata, SEO services Kolkata, CRM for distributors, education marketing West Bengal, WhatsApp automation Kolkata',
+    hero: ['Your crew', { t: 'for Kolkata', i: true }],
+    lede: 'Marketing and the systems behind it for an old business city that is moving its customers online.',
+    intro:
+      'Kolkata has deep, long-standing family businesses, a large education sector and distribution networks that cover the whole east and north-east. Many still sell through relationships, phone calls and paper order books. The next customer, though, searches first. We help those businesses be found, reply faster and keep a proper record of every customer, without throwing away the relationships that built them.',
+    sectors: ['Education and coaching', 'FMCG, distribution and wholesale', 'Retail and jewellery', 'Healthcare and diagnostics', 'Chartered accountants and professional services'],
+    proof: ['insightconsulting', 'hrlearnershub', 'vistatech'],
+    working: [
+      ['Hours', 'Same time zone, Indian working week.'],
+      ['Language', 'English, with Bengali content reviewed by native speakers where needed.'],
+      ['Billing', 'Indian rupees, GST invoice.'],
+    ],
+    edge: [
+      { title: 'Order books into systems', body: 'Dealer and distributor ordering moved from calls and paper into a simple portal and CRM.' },
+      { title: 'Admissions that keep up', body: 'Demo-class funnels and counsellor follow-up for institutes whose enquiries outrun their staff.' },
+      { title: 'Search first, then the relationship', body: 'Local SEO and Google Business Profile so new customers find you before they find someone else.' },
+    ],
+    faqs: [
+      { q: 'Can you build a dealer ordering system?', a: 'Yes, from a simple order form with WhatsApp confirmations to a full portal with stock, schemes and credit limits.' },
+      { q: 'Do you run Bengali-language campaigns?', a: 'Yes, with copy reviewed by native speakers. Regional-language ads are often cheaper and convert better.' },
+      { q: 'Is remote delivery practical for us?', a: 'Yes. Same time zone, scheduled video reviews and a staging link you can open any time.' },
+    ],
+  },
+  {
+    slug: 'jaipur',
+    tier: 'india',
+    name: 'Jaipur',
+    region: 'Rajasthan',
+    country: 'India',
+    countryCode: 'IN',
+    presence: 'remote',
+    seoTitle: 'Digital Marketing & Ecommerce for Jaipur Businesses | Crewmate',
+    description:
+      'Ecommerce, export marketing, booking systems and digital marketing for Jaipur handicraft, jewellery, textile, tourism and hospitality businesses.',
+    keywords:
+      'digital marketing agency Jaipur, ecommerce website Jaipur, handicraft export website, jewellery ecommerce India, hotel marketing Jaipur, tourism website development Rajasthan, SEO company Jaipur',
+    hero: ['Your crew', { t: 'for Jaipur', i: true }],
+    lede: 'For makers, jewellers and hoteliers who sell to the world from Rajasthan.',
+    intro:
+      'Jaipur sells craft — gems, jewellery, block prints, blue pottery, furniture — and hospitality to visitors from everywhere. Both depend on photography, trust and reaching a buyer who is not standing in the shop. We build stores that sell handmade products overseas, booking systems for heritage stays and tours, and the marketing that puts both in front of the right foreign and domestic buyers. We have done the handcraft version of this for Saran Castle.',
+    sectors: ['Handicrafts and home décor exporters', 'Gems and jewellery', 'Textiles and block prints', 'Heritage hotels and tour operators', 'Wedding and event venues'],
+    proof: ['sarancastle', 'cutscoffeestudio'],
+    working: [
+      ['Hours', 'Same time zone; campaigns scheduled for your buyers’ time zones.'],
+      ['Payments', 'International cards and multi-currency checkout where you sell abroad.'],
+      ['Billing', 'Indian rupees, GST invoice.'],
+    ],
+    edge: [
+      { title: 'Stores built for overseas buyers', body: 'Shipping, duties, currency and size information answered on the page, so a buyer in the US can order without emailing first.' },
+      { title: 'Direct bookings for stays', body: 'Booking engines and campaigns that win direct bookings back from the travel portals.' },
+      { title: 'Wholesale and retail together', body: 'A trade enquiry path for importers alongside the retail store.' },
+    ],
+    faqs: [
+      { q: 'Can you help us sell handicrafts abroad directly?', a: 'Yes: an international store, product SEO, and targeted ads in the countries that already buy your category.' },
+      { q: 'Can a hotel reduce dependence on booking portals?', a: 'Partly. A good direct booking engine, Google Hotel listings, retargeting and a WhatsApp follow-up for enquiries usually move a share of bookings direct.' },
+      { q: 'Do you photograph products?', a: 'We direct the shoot and work with local photographers, because product photos decide most online craft sales.' },
+    ],
+  },
+  {
+    slug: 'chandigarh',
+    tier: 'india',
+    name: 'Chandigarh',
+    region: 'Chandigarh, Mohali and Panchkula',
+    country: 'India',
+    countryCode: 'IN',
+    presence: 'remote',
+    seoTitle: 'Digital Marketing & Lead Generation for Chandigarh | Crewmate',
+    description:
+      'Lead generation, websites and CRM for Chandigarh, Mohali and Punjab businesses: immigration consultants, education, real estate and healthcare.',
+    keywords:
+      'digital marketing agency Chandigarh, immigration consultant marketing, IELTS institute marketing, lead generation Mohali, website development Chandigarh, real estate marketing Punjab, SEO company Chandigarh',
+    hero: ['Your crew', { t: 'for Chandigarh', i: true }],
+    lede: 'Lead generation for the tricity’s most competitive categories, with follow-up that keeps up.',
+    intro:
+      'Chandigarh, Mohali and Panchkula have some of India’s most crowded local advertising categories: immigration and study-abroad consultants, IELTS and language institutes, real estate and private healthcare. In markets that crowded, the winner is rarely the one with the biggest budget. It is the one with the clearest page, the fastest reply and the most patient follow-up. That is the system we build.',
+    sectors: ['Immigration and study-abroad consultants', 'IELTS, PTE and language institutes', 'Real estate', 'Hospitals and clinics', 'Startups in Mohali’s IT corridor'],
+    proof: ['vistatech', 'hrlearnershub', 'narpaviproperties'],
+    working: [
+      ['Hours', 'Same time zone, Indian working week.'],
+      ['Language', 'English, Hindi and Punjabi content reviewed by native speakers.'],
+      ['Billing', 'Indian rupees, GST invoice.'],
+    ],
+    edge: [
+      { title: 'Built for crowded categories', body: 'Clear offers, landing pages per service and tracking down to the cost per signed client.' },
+      { title: 'Follow-up that does not stop', body: 'Leads contacted in seconds, then nurtured over weeks, because immigration and education decisions are slow.' },
+      { title: 'Compliance-aware copy', body: 'Ad copy that stays within platform rules for immigration, finance and health claims.' },
+    ],
+    faqs: [
+      { q: 'Our Google Ads costs are very high. Can you help?', a: 'Usually, by tightening keywords, building service-specific landing pages and fixing tracking so budget moves to what produces signed clients.' },
+      { q: 'Can you build a student CRM?', a: 'Yes: enquiries, counselling stages, documents and follow-up in one system, connected to WhatsApp.' },
+      { q: 'Do you work only remotely?', a: 'Yes, from Chennai, with scheduled video reviews. Many of our clients never need an in-person meeting.' },
+    ],
+  },
+
   /* --------------------------------------------------------------- Middle East */
   {
     slug: 'dubai',
@@ -568,6 +709,112 @@ const marketList = [
     ],
   },
 
+  {
+    slug: 'oman',
+    tier: 'middleeast',
+    name: 'Oman',
+    region: 'Muscat',
+    country: 'Oman',
+    countryCode: 'OM',
+    presence: 'remote',
+    seoTitle: 'Digital Marketing & Web Development for Oman | Crewmate',
+    description:
+      'Bilingual websites, digital marketing, CRM and WhatsApp automation for Muscat and Oman SMEs, on Gulf hours, 90 minutes from your time zone.',
+    keywords:
+      'digital marketing agency Oman, web development Muscat, Arabic website design Oman, SEO company Oman, social media marketing Muscat, software development Oman, WhatsApp automation Oman',
+    hero: ['Your crew', { t: 'for Oman', i: true }],
+    lede: 'Marketing and technology for Omani businesses, with a full working day of overlap.',
+    intro:
+      'Oman’s private sector is growing fast around tourism, logistics, trading and services, and many of its businesses are owner-run SMEs that cannot justify an in-house marketing or development team. Long trading ties with India make the arrangement familiar: we are ninety minutes away, we build bilingual sites properly, and we run the search, social and WhatsApp marketing that Omani customers actually respond to.',
+    sectors: ['Tourism, hotels and tour operators', 'Trading and distribution', 'Logistics and ports', 'Clinics and healthcare', 'Education and training'],
+    proof: ['sarancastle', 'insightconsulting', 'vistatech'],
+    working: [
+      ['Time zone', 'Gulf Standard Time is 90 minutes behind IST. Your whole workday overlaps ours.'],
+      ['Language', 'Arabic and English, with native Arabic review.'],
+      ['Billing', 'OMR or USD by international transfer.'],
+    ],
+    edge: [
+      { title: 'Bilingual done properly', body: 'Right-to-left Arabic layouts, Arabic SEO and content you can keep current in both languages.' },
+      { title: 'WhatsApp-first marketing', body: 'Customers in Oman message before they call. Instant replies and follow-ups make that work for you.' },
+      { title: 'Small budgets, sharp targeting', body: 'Oman is a compact market, so campaigns are tight, local and measured on enquiries.' },
+    ],
+    faqs: [
+      { q: 'Do you have clients in Oman?', a: 'Not yet named ones. We already work with clients in the UAE and serve Oman remotely on the same hours. We would rather say that plainly.' },
+      { q: 'Can you run ads in Arabic?', a: 'Yes, with Arabic copy reviewed by native speakers and audiences targeted to Oman specifically.' },
+      { q: 'How do we pay?', a: 'By international bank transfer against a written scope, invoiced in OMR or USD.' },
+    ],
+  },
+  {
+    slug: 'kuwait',
+    tier: 'middleeast',
+    name: 'Kuwait',
+    region: 'Kuwait City',
+    country: 'Kuwait',
+    countryCode: 'KW',
+    presence: 'remote',
+    seoTitle: 'Digital Marketing & Software Development for Kuwait | Crewmate',
+    description:
+      'Instagram-first marketing, ecommerce, bilingual websites and CRM for Kuwait businesses, on Gulf hours and without a local payroll.',
+    keywords:
+      'digital marketing agency Kuwait, Instagram marketing Kuwait, ecommerce website Kuwait, web development Kuwait, Arabic website design Kuwait, software company Kuwait, SEO Kuwait',
+    hero: ['Your crew', { t: 'for Kuwait', i: true }],
+    lede: 'Instagram-first marketing and the store and systems behind it, two and a half hours from Kuwait City.',
+    intro:
+      'Kuwait has one of the most Instagram-driven consumer markets anywhere: home businesses, cafés, fashion, beauty and food brands often start and sell entirely through social media and WhatsApp. The step up is a proper store, payment links that work with local cards, delivery tracking and a customer list the brand owns rather than rents from a platform. We build that step, and run the marketing that feeds it.',
+    sectors: ['Fashion, abayas and beauty', 'Cafés, restaurants and home food brands', 'Retail and ecommerce', 'Clinics and wellness', 'Contracting and trading'],
+    proof: ['sarancastle', 'cutscoffeestudio'],
+    working: [
+      ['Time zone', '2.5 hours behind IST; our afternoon is your morning.'],
+      ['Language', 'Arabic and English, with native Arabic review.'],
+      ['Billing', 'KWD or USD by international transfer.'],
+    ],
+    edge: [
+      { title: 'From Instagram shop to real store', body: 'A storefront with local payment gateways and delivery, connected to the Instagram and WhatsApp you already sell on.' },
+      { title: 'Creative that fits the feed', body: 'Reels, product shoots and ads made for how Kuwaiti customers actually browse.' },
+      { title: 'Own your customer list', body: 'Every buyer captured into your own CRM, so a platform change cannot take your business with it.' },
+    ],
+    faqs: [
+      { q: 'Can you integrate local payment methods?', a: 'Yes, through payment gateways that support local cards and wallets, plus payment links for WhatsApp orders.' },
+      { q: 'Do you have clients in Kuwait?', a: 'Not named ones yet. We serve Kuwait remotely, on Gulf hours, the same way we serve our UAE clients.' },
+      { q: 'Can you manage our Instagram?', a: 'Yes: content calendar, design, reels, captions in Arabic and English, and paid campaigns.' },
+    ],
+  },
+  {
+    slug: 'bahrain',
+    tier: 'middleeast',
+    name: 'Bahrain',
+    region: 'Manama',
+    country: 'Bahrain',
+    countryCode: 'BH',
+    presence: 'remote',
+    seoTitle: 'Web Development & Digital Marketing for Bahrain | Crewmate',
+    description:
+      'Websites, fintech-ready web apps, CRM and digital marketing for Bahrain startups and SMEs, on Gulf hours, with a full crew instead of a local hire.',
+    keywords:
+      'web development Bahrain, digital marketing agency Bahrain, software company Manama, fintech app development Bahrain, startup development Bahrain, SEO Bahrain, Arabic website Bahrain',
+    hero: ['Your crew', { t: 'for Bahrain', i: true }],
+    lede: 'A product and marketing team for Bahrain’s startups and SMEs, on your hours.',
+    intro:
+      'Bahrain punches above its size as a base for startups, fintech and regional services, with a regulator and an ecosystem that actively court new companies. Young companies there face the same problem as anywhere: they need a product built and a market reached before they can afford a full team. We act as both teams, two and a half hours away, at a cost that leaves runway for the rest of the plan.',
+    sectors: ['Startups and fintech', 'Professional and financial services', 'Hospitality and F&B', 'Education and training', 'Retail and ecommerce'],
+    proof: ['errormakesclever', 'insightconsulting', 'vistatech'],
+    working: [
+      ['Time zone', '2.5 hours behind IST; our afternoon is your morning.'],
+      ['Language', 'Arabic and English.'],
+      ['Billing', 'BHD or USD by international transfer.'],
+    ],
+    edge: [
+      { title: 'MVP and go-to-market together', body: 'The product and the launch marketing planned by one crew, so the first version ships with customers waiting.' },
+      { title: 'Built for compliance from day one', body: 'Audit trails, roles and data handling designed in, which regulated sectors will ask for early.' },
+      { title: 'Runway-friendly', body: 'A full team for less than one senior local hire, scoped in stages so you can stop after each.' },
+    ],
+    faqs: [
+      { q: 'Do you build fintech products?', a: 'We build the web and app layers, dashboards and integrations. Licensing and regulatory approval stay with you and your advisers; we build to the requirements they set.' },
+      { q: 'Do you have clients in Bahrain?', a: 'Not named ones yet. We serve Bahrain remotely, on the same hours as our UAE clients.' },
+      { q: 'Can you help with launch marketing?', a: 'Yes: positioning, the launch page, waiting list, PR angles and paid campaigns across the Gulf.' },
+    ],
+  },
+
   /* ----------------------------------------------------------------- Asia Pacific */
   {
     slug: 'singapore',
@@ -673,6 +920,42 @@ const marketList = [
       { q: 'How do you manage the time difference?', a: 'Written handovers at the end of each day and a standing overlap window in your afternoon. In practice the gap works for you rather than against you.' },
       { q: 'Do you work white-label for agencies?', a: 'Yes, routinely. Our name appears nowhere, and you own the code and the client relationship.' },
       { q: 'Can you provide ongoing support?', a: 'Yes, under a retainer with agreed response times, including cover inside your business hours.' },
+    ],
+  },
+
+  {
+    slug: 'new-zealand',
+    tier: 'apac',
+    name: 'New Zealand',
+    region: 'Auckland, Wellington and Christchurch',
+    country: 'New Zealand',
+    countryCode: 'NZ',
+    presence: 'remote',
+    seoTitle: 'Outsourced Marketing & Development for New Zealand | Crewmate',
+    description:
+      'Outsourced digital marketing, white-label SEO and development for New Zealand businesses and agencies. Brief at the end of your day, review in the morning.',
+    keywords:
+      'outsource digital marketing New Zealand, white label SEO NZ, offshore web development New Zealand, outsourced marketing team Auckland, white label web development NZ, fractional CMO New Zealand',
+    hero: ['Your crew', { t: 'for New Zealand', i: true }],
+    lede: 'Marketing and development capacity for Kiwi businesses and agencies, working while you sleep.',
+    intro:
+      'New Zealand businesses face a small talent pool and high local rates, which is why so many agencies there run lean and say no to work. We are six and a half to seven and a half hours behind, depending on daylight saving, so your afternoon overlaps our morning and a brief sent at the end of your day is done by the time you are back. For agencies, that turns into white-label SEO, ads and development that let you take the work you would otherwise turn down.',
+    sectors: ['Digital and creative agencies', 'Tourism and hospitality', 'Trades and home services', 'Education providers', 'Ecommerce and primary-sector exporters'],
+    proof: ['errormakesclever', 'sarancastle', 'narpaviproperties'],
+    working: [
+      ['Time zone', 'Six and a half to seven and a half hours behind NZ time; your afternoon is our morning.'],
+      ['Engagement', 'Direct, or white-label under your agency’s brand.'],
+      ['Billing', 'NZD or USD by international transfer.'],
+    ],
+    edge: [
+      { title: 'The overnight shift', body: 'Work handed over at your close of business is ready for review when you start the next day.' },
+      { title: 'White-label for agencies', body: 'SEO, ads, funnels and builds under your brand, so you can grow without hiring ahead of the pipeline.' },
+      { title: 'Rates that clear the budget', body: 'Projects that never made it past a local quote often fit comfortably within ours.' },
+    ],
+    faqs: [
+      { q: 'How do you handle the time difference?', a: 'A fixed overlap in your afternoon and written handovers at the end of each day. In practice the gap gives you a longer working day.' },
+      { q: 'Do you understand the NZ market?', a: 'We research each market’s search behaviour and competitors before starting, and for local SEO we work from your business details and reviews. We will not pretend to local knowledge we do not have.' },
+      { q: 'Can we start small?', a: 'Yes. One project or one white-label client is the usual way to test us.' },
     ],
   },
 
@@ -818,6 +1101,41 @@ const marketList = [
       { q: 'Can you host inside the EU?', a: 'Yes. EU-region hosting is standard for European clients, and we will walk you through the data flows so you can document them.' },
       { q: 'How does this compare to a nearshore team in Poland or Portugal?', a: 'You lose two to three hours of overlap and gain a significant cost difference. For most projects that trade is worth it; for a team that needs constant live pairing, it may not be. We will say so.' },
       { q: 'Do you sign DPAs?', a: 'Yes, alongside the NDA and the main agreement.' },
+    ],
+  },
+  {
+    slug: 'ireland',
+    tier: 'global',
+    name: 'Ireland',
+    region: 'Dublin, Cork and Galway',
+    country: 'Ireland',
+    countryCode: 'IE',
+    presence: 'remote',
+    seoTitle: 'Outsourced Development & Marketing for Irish Businesses | Crewmate',
+    description:
+      'Offshore development, white-label SEO and outsourced marketing for Irish SMEs, startups and agencies, with a morning overlap and GDPR-aware delivery.',
+    keywords:
+      'outsource software development Ireland, offshore development team Ireland, white label SEO Ireland, outsourced marketing Dublin, white label web development Ireland, digital marketing outsourcing Ireland, GDPR compliant development',
+    hero: ['Your crew', { t: 'for Ireland', i: true }],
+    lede: 'Development and marketing capacity for Irish businesses, at a cost Dublin rates make hard to match.',
+    intro:
+      'Ireland has a world-class tech scene and the salary levels to go with it, which leaves Irish SMEs, startups and agencies competing with global giants for the same developers and marketers. We give them a crew instead: four and a half to five and a half hours ahead, so your morning is our afternoon, with GDPR-aware handling of data and work that moves overnight. For agencies we work white-label; for startups we take the MVP and the launch marketing together.',
+    sectors: ['Startups and SaaS', 'Digital and marketing agencies', 'Professional and financial services', 'Hospitality and tourism', 'Ecommerce and retail'],
+    proof: ['errormakesclever', 'insightconsulting', 'townscholar'],
+    working: [
+      ['Time zone', 'Four and a half to five and a half hours ahead of Irish time; your morning is our afternoon.'],
+      ['Data', 'GDPR-aware delivery, data processing agreements and EU hosting where you need it.'],
+      ['Billing', 'EUR or USD by international transfer.'],
+    ],
+    edge: [
+      { title: 'A team, not a bidding war', body: 'Skilled people without competing against multinational salaries for them.' },
+      { title: 'GDPR by default', body: 'Consent, data minimisation and EU hosting built in rather than retrofitted.' },
+      { title: 'White-label for agencies', body: 'SEO, PPC and builds under your brand, so your team sells and we deliver.' },
+    ],
+    faqs: [
+      { q: 'Will you sign a data processing agreement?', a: 'Yes, as standard where we handle personal data, and we can host in EU regions.' },
+      { q: 'How does the time difference work?', a: 'Your morning overlaps our afternoon, and written end-of-day handovers cover the rest.' },
+      { q: 'Do you work with Irish agencies?', a: 'We work white-label for agencies across the UK and Europe, and Irish agencies fit the same model.' },
     ],
   },
 ];

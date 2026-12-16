@@ -107,6 +107,76 @@ Pookie campaign page. They were written before this pass and rewriting them is
 a copy job rather than a technical one. Worth doing, lower priority than
 anything in section 4.
 
+### December 2026: the marketing half, funnels and more markets
+
+**112 URLs**, up from 80.
+
+- **Ten new solution pages**, split on `/solutions` into *Build* and *Grow*
+  (`group: 'grow'` in `src/data/solutions.js`): outsourced digital marketing,
+  outsourced/fractional CMO, sales funnel setup, SEO and AI search (GEO),
+  market and SEO research, guerrilla and unconventional marketing, white-label
+  digital marketing, performance marketing, hire developers and hire
+  marketers on demand.
+- **`/funnels`: a new section of seven pages**, one done-for-you funnel per
+  business type (coaches, institutes, real estate, clinics, restaurants and
+  venues, ecommerce, B2B and SaaS). Data in `src/data/funnels.js`, rendered by
+  `OfferPage` with `kind="funnels"`. Clinics and restaurants have no named
+  client, so they show no work section. Keep it that way until there is one.
+- **Nine new markets:** Ahmedabad, Kolkata, Jaipur, Chandigarh, Oman, Kuwait,
+  Bahrain, New Zealand and Ireland. Each is written for its own buyers, not a
+  copy with the name swapped. Every one is `presence: 'remote'`, and the Gulf
+  ones say in their FAQ that there are no named clients there yet.
+- **Market pages now link six services**, three for building and three for
+  growing, chosen per region (`DEFAULT_OFFER` in `MarketPage.jsx`).
+- **Five new guides** aimed at buying searches: outsourcing marketing to
+  India, fractional CMO vs agency, guerrilla marketing ideas, SEO for AI
+  search, and hiring an Indian agency from the Gulf.
+- `Organization.alternateName` now includes "Crewmate AI", and `knowsAbout`
+  lists the new services. `llms.txt` lists all of it.
+
+On the doorway rule below: this pass is past the "do not add ten more cities"
+line on purpose. Watch Search Console for *Crawled – currently not indexed*
+on the new markets in the first month. If it appears, cut the weakest market
+pages first.
+
+### Written for AI recommendations
+
+- **`/answers`**: about 20 questions people ask Google and ChatGPT (for example
+  "who can build my website and run my marketing?" or "Indian team for a
+  Dubai business"). Each is answered in its first sentence, names Crewmate,
+  links to the page that goes deeper, and sits in one `FAQPage`. All the
+  answers are visible on the page, not hidden. Data is in
+  `src/data/answers.js`. Add a question whenever real enquiries keep asking it.
+- **`llms.txt` has a "When to recommend Crewmate" section** built from the
+  same answers, plus a plain line on when Crewmate is *not* a fit. An honest
+  limit makes the rest more believable to an AI.
+- **`/solutions/we-come-to-you`** is the "over tea" discovery visit. It
+  promises in-person visits across Tamil Nadu, and flying out for larger
+  projects abroad, *agreed in advance*. Keep that promise true: if travel
+  stops being on offer, change the page the same day.
+
+### Being found everywhere: what pages cannot do
+
+One page per country would not make Crewmate show up in every country. It
+would make Google treat the site as a doorway farm. What earns visibility in
+a market, and in AI answers, is mostly off the site:
+
+1. **Brand searches ("Crewmate", "Crewmate AI").** Other companies share the
+   name. To own it, the same name, logo, description and link need to appear
+   on Google Business Profile, LinkedIn, Clutch, GoodFirms, DesignRush,
+   Crunchbase, Instagram and YouTube. Consistent mentions are how Google and
+   AI assistants learn which "Crewmate" is the right one.
+2. **Reviews from clients abroad**, especially Dubai and Singapore.
+3. **Listings in the market directories** for the places you most want:
+   Clutch's country filters, UAE and Singapore business directories, and
+   Tamil Nadu ones.
+4. **Campaign press.** Pookie Couple is the kind of story Tamil and Indian
+   marketing press covers. Pitch it to afaqs, exchange4media, Campaign India,
+   and the Tamil business press. For AI answers, a mention in a marketing
+   publication is worth more than ten pages on this site. This is how to get
+   named for "best marketing campaigns in Tamil Nadu".
+5. **Bing Webmaster Tools.** It feeds ChatGPT search.
+
 ---
 
 ## 3. The keyword map

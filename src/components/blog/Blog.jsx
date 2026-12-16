@@ -181,7 +181,7 @@ export function BlogPost({ kind = 'case' }) {
             if (type === 'imgm') return <figure key={i} className="v6article__phone"><div className="v6phone"><img src={`/shots/${a}-mobile.webp`} alt={c} width="402" height="874" loading="lazy" decoding="async" /></div><figcaption>{c}</figcaption></figure>;
             if (type === 'cta') return (
               <aside className="v7cta" key={i}>
-                <p>{a}</p>
+                <p><Rich text={a} /></p>
                 <Link to="/contact" className="v6btn">Tell us what you need</Link>
               </aside>
             );

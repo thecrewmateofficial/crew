@@ -26,6 +26,7 @@ const Products = lazyPage(() => import('./components/pages/Products'));
 const HubPage = lazyPage(() => import('./components/pages/HubPage'));
 const MarketPage = lazyPage(() => import('./components/pages/MarketPage'));
 const OfferPage = lazyPage(() => import('./components/pages/OfferPage'));
+const AnswersPage = lazyPage(() => import('./components/pages/AnswersPage'));
 
 function HomePage() {
   useEditorial();
@@ -35,7 +36,7 @@ function HomePage() {
         path="/"
         title="Crewmate – Outsourced Tech, Growth & AI Automation Team"
         description="Your outsourced technology, growth and AI team: CTO and CMO as a service, software, websites, marketing and automation, run as one crew."
-        keywords="Crewmate, crewmate.in, outsourced tech team, outsourced CTO, outsourced CMO, CTO as a service, SaaS development company, custom software development, web development company Chennai, digital marketing agency Chennai, AI automation company, AI agents, WhatsApp automation, business automation, outsource software development India"
+        keywords="Crewmate, Crewmate AI, crewmate.in, hire developers, outsource developer team, outsourced digital marketing, outsourced tech team, outsourced CTO, outsourced CMO, CTO as a service, SaaS development company, custom software development, web development company Chennai, digital marketing agency Chennai, AI automation company, AI agents, WhatsApp automation, business automation, outsource software development India"
         socialTitle={`Crewmate | ${brand.tagline}`}
       />
       <Home />
@@ -60,8 +61,11 @@ const ROUTES = [
   { path: '/locations/:slug', el: <MarketPage />, page: MarketPage },
   { path: '/solutions', el: <HubPage kind="solutions" />, page: HubPage },
   { path: '/solutions/:slug', el: <OfferPage kind="solutions" />, page: OfferPage },
+  { path: '/funnels', el: <HubPage kind="funnels" />, page: HubPage },
+  { path: '/funnels/:slug', el: <OfferPage kind="funnels" />, page: OfferPage },
   { path: '/industries', el: <HubPage kind="industries" />, page: HubPage },
   { path: '/industries/:slug', el: <OfferPage kind="industries" />, page: OfferPage },
+  { path: '/answers', el: <AnswersPage />, page: AnswersPage },
   { path: '/about', el: <About />, page: About },
   { path: '/contact', el: <Contact />, page: Contact },
   { path: '/terms', el: <Terms />, page: Terms },

@@ -20,6 +20,11 @@ const AREA_SERVED = [
   { '@type': 'Country', name: 'United Kingdom' },
   { '@type': 'Country', name: 'United States' },
   { '@type': 'Country', name: 'Canada' },
+  { '@type': 'Country', name: 'Oman' },
+  { '@type': 'Country', name: 'Kuwait' },
+  { '@type': 'Country', name: 'Bahrain' },
+  { '@type': 'Country', name: 'New Zealand' },
+  { '@type': 'Country', name: 'Ireland' },
   { '@type': 'Place', name: 'Europe' },
 ];
 
@@ -39,6 +44,15 @@ const SERVICES = [
   ['Dedicated development teams', 'Named engineers working only on your roadmap, for a monthly fee.'],
   ['White-label development', 'Builds delivered under an agency’s own brand.'],
   ['MVP development', 'A first version real users can use, scoped to prove one thing.'],
+  ['Outsourced digital marketing', 'SEO, ads, content, social and email from one team, reported against sales.'],
+  ['Fractional CMO', 'Part-time senior marketing leadership with a crew to execute.'],
+  ['Sales funnel setup', 'One-time, done-for-you funnels from ad to payment, shaped by business type.'],
+  ['Generative engine optimisation', 'Optimisation for Google AI Overviews, ChatGPT and other AI search.'],
+  ['Market research', 'Demand, keyword, competitor and buyer research before marketing spend.'],
+  ['Guerrilla marketing', 'Unconventional, shareable campaigns: microsites, stunts and creator collaborations.'],
+  ['Freelance developers', 'Developers hired like freelancers, by the task or month, with a full crew behind them.'],
+  ['Freelance marketers', 'Marketers hired like freelancers, with strategy, design and copy included.'],
+  ['White-label digital marketing', 'SEO, PPC and social media delivered under an agency’s brand.'],
 ];
 
 /**
@@ -56,7 +70,7 @@ export default function OrganizationSchema() {
         '@type': 'Organization',
         '@id': org,
         name: brand.name,
-        alternateName: ['Crewmate India', 'crewmate.in', 'Crewmate Chennai', 'Crewmate Technologies'],
+        alternateName: ['Crewmate India', 'crewmate.in', 'Crewmate Chennai', 'Crewmate Technologies', 'Crewmate AI', 'Crewmate Digital'],
         url: `${SITE_URL}/`,
         logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png`, width: 512, height: 512 },
         image: `${SITE_URL}/og-card.jpg`,
@@ -73,7 +87,7 @@ export default function OrganizationSchema() {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         name: 'Crewmate',
-        alternateName: ['Crewmate India', 'crewmate.in'],
+        alternateName: ['Crewmate India', 'crewmate.in', 'Crewmate AI'],
         url: `${SITE_URL}/`,
         inLanguage: 'en-IN',
         publisher: { '@id': org },

@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { PiCheckCircleFill } from 'react-icons/pi';
 import { projects } from '../../data/portfolio';
 import { marketBySlug, marketLabel, marketsIn, tiers } from '../../data/markets';
-import { solutions } from '../../data/solutions';
+import { solutionBySlug } from '../../data/solutions';
 import { posts } from '../../data/blog';
 import { Label, Display, StartButton, Faq, FinalCta, Arrow } from '../x/Blocks';
 import PageMeta from '../seo/PageMeta';
@@ -19,6 +19,22 @@ const PRESENCE = {
   clients: 'We already work here',
   remote: 'Served remotely from Chennai',
 };
+
+/*
+ * What we offer here: three ways to build and three ways to grow, so every
+ * market page links into both halves of /solutions. A market can name its own
+ * with `services`; otherwise it gets the defaults for its tier. The Gulf and
+ * APAC lean on outsourced marketing; the far markets on white label, where
+ * agencies are the buyers.
+ */
+const DEFAULT_OFFER = {
+  tamilnadu: ['software-development-outsourcing', 'crm-and-erp-development', 'whatsapp-business-automation', 'digital-marketing-outsourcing', 'seo-services', 'sales-funnel-setup'],
+  india: ['software-development-outsourcing', 'saas-development', 'whatsapp-business-automation', 'digital-marketing-outsourcing', 'performance-marketing', 'sales-funnel-setup'],
+  middleeast: ['software-development-outsourcing', 'dedicated-development-team', 'whatsapp-business-automation', 'digital-marketing-outsourcing', 'outsourced-cmo', 'performance-marketing'],
+  apac: ['software-development-outsourcing', 'dedicated-development-team', 'white-label-development', 'digital-marketing-outsourcing', 'outsourced-cmo', 'white-label-digital-marketing'],
+  global: ['software-development-outsourcing', 'dedicated-development-team', 'white-label-development', 'white-label-digital-marketing', 'outsourced-cmo', 'seo-services'],
+};
+const offered = (m) => (m.services || DEFAULT_OFFER[m.tier] || []).map((s) => solutionBySlug[s]).filter(Boolean);
 
 /** One page for one market. See src/data/markets.js for the rules. */
 export default function MarketPage() {
@@ -75,7 +91,7 @@ export default function MarketPage() {
           <nav className="ejump" aria-label="On this page" data-rise>
             <a href="#why">Why us</a>
             <a href="#working">Working together</a>
-            <a href="#services">What we build</a>
+            <a href="#services">Services</a>
             <a href="#questions">Questions</a>
           </nav>
         </div>
@@ -137,11 +153,11 @@ export default function MarketPage() {
 
       <section className="esec cm-connects" id="services" data-chapter="What we build" aria-labelledby="cm-mkt-svc">
         <div className="ewrap ewrap--narrow ecenter">
-          <Label n="05">What we build</Label>
+          <Label n="05">Build and grow</Label>
           <h2 className="etitle etitle--xl" id="cm-mkt-svc" data-split>However you <em>want to work.</em></h2>
         </div>
         <div className="ewrap cm-others cm-others--three">
-          {solutions.slice(0, 3).map((s) => (
+          {offered(m).map((s) => (
             <Link to={`/solutions/${s.slug}`} className="cm-other" key={s.slug} data-cursor="hover" data-rise>
               <span className="cm-other__n">( {s.n} )</span>
               <b>{s.name}</b>

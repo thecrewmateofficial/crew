@@ -13,6 +13,8 @@ const EXPLORE = [
   { to: '/ai-automation', label: 'AI & Automation' },
   { to: '/work', label: 'Our Work' },
   { to: '/solutions', label: 'How We Work' },
+  { to: '/funnels', label: 'Sales Funnels' },
+  { to: '/answers', label: 'Ask Us Anything' },
   { to: '/industries', label: 'Industries' },
   { to: '/locations', label: 'Where We Work' },
   { to: '/products', label: 'Products' },
