@@ -15,7 +15,7 @@ import { buildKnowledge } from './chatKnowledge.js';
 import { buildIndex, search, confident, normalise } from './chatSearch.js';
 import { makeId, makeLeadId, istStamp, isAllowedOrigin } from './enquiry.js';
 import { chatbot } from '../src/data/chatbot.js';
-import { greetingFor, leadIn, smallTalk, inBubbles } from './chatVoice.js';
+import { greetingFor, leadIn, smallTalk, inBubbles, notUs } from './chatVoice.js';
 
 const MAX_BODY = 4000;
 const MAX_TEXT = 500;
@@ -278,7 +278,15 @@ async function converse({ rawBody, origin, db, geo = {}, now = new Date(), allow
 
   const firstName = s.name ? s.name.split(' ')[0] : '';
   const talk = smallTalk(text, firstName, count);
-  if (talk) {
+  const other = talk ? null : notUs(text);
+  if (other) {
+    // Asked as if we were a shipping, courier or crewing company: a clear no, logged so the team can see how often.
+    hit = { entry: { id: other.id, topic: other.topic }, score: 0 };
+    answer = other.reply;
+    chips = other.chips;
+    if (other.link) links = [{ to: other.link[0], label: other.link[1] }];
+    if (other.lead && !s.lead_id && (!s.lead_asked || count - s.lead_asked >= 4)) ask = true;
+  } else if (talk) {
     visitorKind = talk.human ? 'question' : 'chat';
     answer = talk.reply;
     chips = talk.goals ? chatbot.goals : talk.chips;
@@ -301,7 +309,7 @@ async function converse({ rawBody, origin, db, geo = {}, now = new Date(), allow
       answered = 0;
       answer = chatbot.fallback;
       links = [WHATSAPP];
-      chips = result.hits.filter((h) => h.coverage >= 0.3).slice(0, 3).map((h) => h.entry.q);
+      chips = result.hits.filter((h) => h.coverage >= 0.5).slice(0, 3).map((h) => h.entry.q);
       if (!s.lead_id) ask = true;
     }
   }

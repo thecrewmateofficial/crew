@@ -145,6 +145,16 @@ export const answerGroups = [
         link: ['/about', 'About Crewmate'],
       },
       {
+        q: 'Is Crewmate a shipping, maritime or ship crewing company?',
+        a: 'No. Despite the name, Crewmate is an IT and digital marketing company in Chennai. It builds websites, apps and software, runs marketing and automates businesses with AI. The “crew” is its team of developers, designers and marketers. It does not ship cargo, track parcels, crew ships or recruit seafarers, though it does build software and run marketing for logistics and shipping businesses.',
+        link: ['/about', 'What Crewmate does'],
+      },
+      {
+        q: 'Does Crewmate offer ship, offshore, seafarer or overseas jobs?',
+        a: 'No. Crewmate is not a crewing, manning, recruitment or visa agency and does not place people on ships, offshore rigs or overseas. Its own openings are technology and marketing roles in its Chennai office, such as developers, designers and digital marketers.',
+        link: ['/careers', 'Tech and marketing roles at Crewmate'],
+      },
+      {
         q: 'Where is Crewmate based, and where does it work?',
         a: 'Crewmate is one team in Chennai, Tamil Nadu, with no overseas offices. It has clients in India, Singapore and the UAE, and serves businesses remotely across the Gulf, Asia Pacific, the UK, Europe and North America.',
         link: ['/locations', 'Where we work'],

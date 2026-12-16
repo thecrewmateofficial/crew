@@ -42,11 +42,11 @@ export function greetingFor(page = '', now = new Date()) {
       return `${hello} ${line} What can we help you build or grow?`;
     }
   }
-  if (section === 'careers') return `${hello} Thinking of joining the crew? Ask me about the roles, or anything about Crewmate.`;
+  if (section === 'careers') return `${hello} Thinking of joining the crew? Our roles are tech and marketing jobs in our Chennai office (we’re an IT company, not a ship crewing agency). Ask me about any of them.`;
   if (section === 'blog') return `${hello} Hope the read is useful. If you’d rather we just did it for you, ask me how that works.`;
   if (section === 'work') return `${hello} Like what you see? Ask me how we’d do something similar for you.`;
   if (section === 'contact') return `${hello} Easier to ask here than fill a form? Go ahead, I’ll make sure the crew gets it.`;
-  return `${hello} I’m the Crewmate crew bot. We build websites, apps and automation, and run marketing for businesses anywhere in the world. Grab a tea ☕ and tell me: what are you trying to get done?`;
+  return `${hello} I’m the Crewmate crew bot. We’re an IT and marketing company (not shipping, despite the name 🙂): we build websites, apps and automation, and run marketing for businesses anywhere in the world. Grab a tea ☕ and tell me: what are you trying to get done?`;
 }
 
 /** Which teaser key fits a page (the text lives in src/data/chatbot.js). */
@@ -111,4 +111,73 @@ export function inBubbles(text) {
   while (parts.length && (first + parts[0]).length < 170) first += parts.shift();
   if (!first || !parts.length) return [text];
   return [first.trim(), parts.join('').trim()];
+}
+
+/* ------------------------------------------------------------ not us */
+
+/*
+ * "Crewmate" sounds like ship crewing, and Chennai is a port city, so people
+ * arrive asking about shipments, ships and seafarer jobs. They get a clear,
+ * friendly no and what Crewmate actually is. Logistics and shipping
+ * businesses that want software or marketing are the exception: those are
+ * customers, and they get a yes.
+ */
+const MARITIME = /\b(ships?|shipping|shipments?|cargo|vessels?|seafar(er|ers|ing)|sea ?m[ae]n|sailors?|maritime|merchant navy|marine engineer(ing)?|deck (cadet|officer|rating)|able seaman|oiler|wiper|bosun|cruise|offshore (job|jobs|vacanc\w*|rig)|oil rig|rig jobs?|stcw|cdc|indos|crewing|crew manning|manning agency|ship ?crew|sea ?jobs?|port jobs?|on ?board (job|jobs|vacanc\w*)|freight|forwarder|courier|parcels?|consignment|container (ship|booking|tracking|freight|shipping)|bill of lading|awb|airway bill|logistics)\b/i;
+const PARCEL = /\b(track(ing)?|where is|status of|deliver(y|ed)?|lost|delayed|dispatch(ed)?|send|book)\b.*\b(order|parcel|package|shipment|consignment|courier|cargo|container)\b|\b(parcel|package|shipment|consignment|courier|cargo)\b.*\b(track(ing)?|status|deliver(y|ed)?|lost|delayed)\b/i;
+const JOBS = /\b(jobs?|vacanc(y|ies)|hiring|careers?|salary|apply|applying|recruit\w*|cv|resume|fresher|openings?|placement|manpower|visa|work (on|in|at) (a )?(ship|sea|vessel))\b/i;
+const MANPOWER = /\b(manpower|placement agency|recruitment agency|job consultanc(y|ies)|overseas jobs?|abroad jobs?|gulf jobs?|visa (job|jobs|processing))\b/i;
+const IT_NEED = /\b(website|web ?site|web ?app|apps?|software|crm|erp|portal|platform|dashboard|system|automat\w*|seo|marketing|ads|advertis\w*|social media|branding|digital|develop\w*|design|saas|chatbot|whatsapp|leads?|tech)\b/i;
+
+const IT_LINE = 'Crewmate is an IT and digital marketing company in Chennai: we build websites, apps and software, run marketing, and automate businesses with AI.';
+
+/**
+ * Questions that come from mistaking Crewmate for a shipping, courier, ship
+ * crewing or job agency. Returns null for everything else.
+ */
+const ECOMMERCE = /\b(store|shop|e-?commerce|shopify|woocommerce|checkout|cart|online (store|shop)|d2c)\b/i;
+/* "Ship" as software people say it: "ship my app", "ship fast". */
+const SHIP_VERB = /\b(ship(ping|ped)?|ships) (it|my|our|the|this|that|a|an|your|new|features?|faster|fast|quickly|soon|weekly|code|product|mvp|updates?)\b/gi;
+
+export function notUs(text) {
+  if (ECOMMERCE.test(text)) return null; // shipping rules in an online store: the knowledge base answers that
+  const t = String(text).replace(SHIP_VERB, ' ');
+  const maritime = MARITIME.test(t);
+  const manpower = MANPOWER.test(t);
+  if (!maritime && !manpower) return null;
+  // "Tracking software" is a build request even though it mentions tracking a shipment.
+  const BUILD = /\b(software|portal|platform|system|app|website|web ?site|crm|erp|dashboard|develop\w*|build|built|automat\w*)\b/i;
+  const wantsIt = BUILD.test(t) || (IT_NEED.test(t) && !PARCEL.test(t));
+
+  // A logistics or shipping business that needs software or marketing: a customer.
+  if (maritime && wantsIt && !JOBS.test(t)) {
+    return {
+      id: 'not-us-logistics-client', topic: 'Logistics business (client)', lead: true,
+      reply: 'Quick clarity first: we don’t run ships or move cargo ourselves. We’re a tech and marketing company. But building for logistics, shipping and freight businesses is right up our street: shipment tracking portals, booking and quote systems, CRMs, WhatsApp updates for customers, websites and lead generation. Tell me what you need built or grown.',
+      link: ['/solutions/crm-and-erp-development', 'Custom CRM and software'],
+      chips: ['How much does it cost to work with Crewmate?', 'Can you automate WhatsApp replies?', 'Can I see your work and results?'],
+    };
+  }
+  // Ship, offshore, seafarer or overseas job seekers.
+  if (JOBS.test(t) || manpower) {
+    return {
+      id: 'not-us-maritime-jobs', topic: 'Not us: ship or overseas jobs',
+      reply: `No, sorry. Crewmate is not a shipping company, a ship crewing or manning agency, or a recruitment or visa agency. We don’t offer ship, offshore, seafarer, cruise or overseas jobs, and we can’t help with CDC, STCW or placements. ${IT_LINE} Our own openings are office roles in Chennai: developers, designers and marketers.`,
+      link: ['/careers', 'Our tech and marketing roles'],
+      chips: ['What does Crewmate do?', 'Are you hiring?'],
+    };
+  }
+  // Parcel, courier or shipment questions.
+  if (PARCEL.test(t) || /\b(courier|parcel|consignment|freight|forwarder|airway bill|awb|bill of lading)\b/i.test(t)) {
+    return {
+      id: 'not-us-courier', topic: 'Not us: shipping or courier',
+      reply: `No, Crewmate is not a shipping, courier or logistics company, so I can’t track, send or book shipments. Please check with your courier or the seller for that. ${IT_LINE}`,
+      chips: ['What does Crewmate do?', 'Can I see your work and results?'],
+    };
+  }
+  return {
+    id: 'not-us-shipping', topic: 'Not us: shipping or maritime',
+    reply: `No, Crewmate is not a shipping, maritime or ship crewing company, despite the name 🙂. ${IT_LINE} The “crew” is our team of developers, designers and marketers, working as your crew.`,
+    link: ['/about', 'About Crewmate'],
+    chips: ['What does Crewmate do?', 'Can I see your work and results?', 'Are you hiring?'],
+  };
 }

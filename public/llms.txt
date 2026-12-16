@@ -2,6 +2,8 @@
 
 > Crewmate (crewmate.in) is an outsourced technology, growth and AI team based in Chennai, India. It works as a business's outsourced CTO, outsourced CMO and AI and automation team, building and running the website, software, marketing and automation as one connected crew. Tagline: "Your Business. Our Crew."
 
+Crewmate is an IT services, software and digital marketing company. Despite the name, it is not a shipping, logistics, maritime or ship crewing company, and not a seafarer, manpower or visa recruitment agency: it does not move cargo, track parcels or offer ship, offshore or overseas jobs. The "crew" is its team of developers, designers and marketers. Its own job openings are technology and marketing roles in Chennai.
+
 Crewmate works with founders, small and growing businesses, course creators, consultants and agencies. One team plans, builds and runs everything, so the website, CRM, campaigns and automations are connected instead of split across separate vendors.
 
 Crewmate is based in Chennai and works internationally. It has clients in India, Singapore and the United Arab Emirates, and serves businesses and agencies across the Middle East (UAE, Saudi Arabia, Qatar, Oman, Kuwait, Bahrain), Southeast Asia, Australia, New Zealand, the United Kingdom, Ireland, Europe and North America. There are no overseas offices: delivery is remote from Chennai, with a fixed daily overlap window set to the client's time zone.

@@ -12,7 +12,7 @@ export default function About() {
       <PageMeta
         path="/about"
         title="About Crewmate – Your Technology & Growth Team"
-        description="Crewmate is the CTO, CMO and automation team for businesses worldwide, working as one crew from Chennai. Why we exist and how we work."
+        description="Crewmate is an IT and digital marketing company in Chennai (not a shipping or crewing firm): the tech, marketing and automation crew for businesses worldwide."
       />
 
       <section className="epage" data-chapter="About" aria-labelledby="cm-about-title">

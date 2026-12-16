@@ -76,6 +76,10 @@ export default function OrganizationSchema() {
         image: `${SITE_URL}/og-card.jpg`,
         slogan: brand.tagline,
         description: 'Crewmate is an outsourced technology, growth and AI team: outsourced CTO and CMO, SaaS and custom software, websites, marketing, AI agents and automation, run as one connected crew.',
+        // The name reads like ship crewing, and Chennai is a port city: say plainly what Crewmate is not.
+        disambiguatingDescription: 'Crewmate is an IT services, software development and digital marketing company in Chennai, India. It is not a shipping, logistics, maritime, ship crewing, seafarer recruitment or manpower agency.',
+        naics: '541511',
+        isicV4: '6201',
         ...(contact.email ? { email: contact.email } : {}),
         telephone: contact.phoneHref.replace('tel:', ''),
         address: { '@type': 'PostalAddress', addressLocality: 'Chennai', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },

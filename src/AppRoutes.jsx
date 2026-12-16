@@ -34,9 +34,9 @@ function HomePage() {
     <>
       <PageMeta
         path="/"
-        title="Crewmate – Outsourced Tech, Growth & AI Automation Team"
-        description="Your outsourced technology, growth and AI team: CTO and CMO as a service, software, websites, marketing and automation, run as one crew."
-        keywords="Crewmate, Crewmate AI, crewmate.in, hire developers, outsource developer team, outsourced digital marketing, outsourced tech team, outsourced CTO, outsourced CMO, CTO as a service, SaaS development company, custom software development, web development company Chennai, digital marketing agency Chennai, AI automation company, AI agents, WhatsApp automation, business automation, outsource software development India"
+        title="Crewmate – IT, Software & Digital Marketing Company in Chennai"
+        description="Crewmate is an IT and digital marketing company in Chennai: software, websites, marketing and AI automation for businesses worldwide, as your outsourced crew."
+        keywords="Crewmate, Crewmate AI, crewmate.in, Crewmate IT company, Crewmate Chennai IT company, IT company in Chennai, hire developers, outsource developer team, outsourced digital marketing, outsourced tech team, outsourced CTO, outsourced CMO, CTO as a service, SaaS development company, custom software development, web development company Chennai, digital marketing agency Chennai, AI automation company, AI agents, WhatsApp automation, business automation, outsource software development India"
         socialTitle={`Crewmate | ${brand.tagline}`}
       />
       <Home />
